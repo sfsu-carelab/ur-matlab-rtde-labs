@@ -41,7 +41,7 @@ once by hand and only change if someone edits them. Never force-add them.
 | 2 MATLAB + RTDE setup | `labs/lab2-matlab-rtde-setup` | snippet in the manual | connect/read verified on hardware 2026-10-28 |
 | 3 Forward kinematics (PoE) | `labs/lab3-forward-kinematics` | `UR_FK_Lab.m` + helpers, `run_self_tests.p` (source, key and solutions in `instructor/`, ignored) | manual at Rev3 (2026-11-09, built on Dr. Quintero's Rev2): screw axes now use the ROBOT'S OWN joint directions, lengths named L1 to L6, Part 4 is jog-and-compare. Checked offline only (all 8 models vs UR DH model, and the 2026-11-06 robot measurements reproduce to 1.2 mm); NOT yet re-run on the robot or opened in Word. See test-logs/2026-11-09_lab3_rev3 |
 | 4 Pick and place | `labs/lab4-pick-and-place` | `UR_PickPlace_Lab.m`, `check_waypoints.p` (source and test in `instructor/`, ignored; rebuild with `instructor/build_pfile.m`) | MATLAB half VERIFIED ON HARDWARE 2026-11-16 (PC 17, UR3e): Task 4 readout, eight waypoint checks PASS on real taught poses, full eleven-step run at a 100 percent slider picked and placed the cube, cycle time 30.4 s. Manual at Rev4 (2026-11-16): Ready position is a RULE (joint 5 = 90, joint 6 = 0, joints 2+3+4 = -270, joints 1 to 3 chosen to clear the group's walls), Move Here is in the 3D tab of the left sidebar, Robotiq screen under Application > URCaps, plus eight wording fixes from a three-persona simulated-student review and a check of every pendant name against the PolyScope X 10.12 handbook (all match). Rev3 (Dr. Quintero's feedback: Timer nodes, tic/toc, `moveEndTime` 3 s, Table 4 with X/Y/Z, server script in the lab folder). NOT verified: 25 and 50 percent runs, Part 2 on the pendant (node names, Variable tab, Gripper and Timer nodes). See test-logs/2026-11-16_lab4_hw |
-| 5 Vision-guided pick | `labs/lab5-vision-guided-pick` | `UR_VisionPick_Lab.m`, `UR_CalibrateCamera.m` + helpers | WORKED END TO END ON HARDWARE 2026-11-04 (PC 17, see the PC17 notes). Manual at Rev4 (2026-11-30, Mac, on Dr. Quintero's edited Rev3): all student values now live in `lab5_settings.m`, new `UR_GoTo` and typed-`go` moves in `UR_CalibrateCamera`, offline option (saved pictures in `offline_pictures/`, URSim server script, Appendix A). NOTHING of Rev4 linted, run in MATLAB, on the robot or in URSim; see test-logs/2026-11-30_lab5_rev4 (HARDWARE-CHECKLIST.md first). Rev3 (2026-11-25, Mac): rebuilt on the Lab 4 template to the Lab 3/4 standard with six figures, audited against a Python simulation of the cell and by three simulated students. One script logic change (the pick opens the gripper first) plus comment and message fixes, NONE of it linted or run in MATLAB (no MATLAB on the Mac) and none of it on the robot. See test-logs/2026-11-25_lab5_rev3 |
+| 5 Vision-guided pick | `labs/lab5-vision-guided-pick` | `lab5_settings.m` (the only student-edited file), `UR_VisionPick_Lab.m`, `UR_CalibrateCamera.m`, `UR_GoTo.m`, `measure_color.m` + helpers, `offline_pictures/` | REV4 CODE VERIFIED ON HARDWARE 2026-11-30 (PC 17, UR3e, camera remounted bird's-eye with the base at the top left): lint clean, offline tests pass, Appendix A saved-pictures path run on the desktop, calibration RMS 1.20 mm with robot-placed blocks, five batch picks 1.2 to 2.4 mm, `UR_VisionPick_Lab` picked and placed from the desktop in 33 s at 100 percent, `UR_GoTo` moves and its stopped-program message OK. Two code changes that day: the no-robot calibration no longer asks for typed positions (student fills s.XY from Table A2, pick script shows residuals) and a string(nan) crash in the results file fixed. Manual still at Rev4 (2026-11-30, Mac): seven wording changes queued for Rev5 in test-logs/2026-11-30_lab5_rev4_hw ("Freedrive" not "jog", white sheet + Sharpie marks, Task 4 step 1, Appendix A Task 4, clear ur, timings). NOT verified: `UR_CalibrateCamera` typed-go prompts on the robot, block 6 failure cases, URSim (block 7), docx opened in Word; Rev4 not on Box. |
 | 6 Language-directed pick (VLA) | `labs/lab6-language-directed-pick` | folder still holds the Gemini code (`UR_VLA_Lab.m`, Gemini client, `UR_CalibrateCamera_VLM.m`); the lab's real code is growing from `instructor/hardware-validation/test-logs/2026-11-19_lab6_octo/UR_VLA_Octo_Prototype.m` | REDEFINED 2026-11-19 (Ryan): Lab 6 IS the action-output VLA loop (Octo through pyenv, MATLAB owns camera, robot and loop), NOT Gemini pointing plus the Lab 5 calibration. Octo runs from R2024b on PC 17, CPU. TEN HARDWARE RUNS 2026-11-19 (PC 17, UR3e): chunked blended execution works; the policy ignored the block from the far-side bird's-eye (proved by an erase test) and tracked it once the camera was REMOUNTED BRIDGE-STYLE at the robot's right shoulder (SimplerEnv pose, section 18 of the notes); it reaches the cube and then drifts off before closing. No grasp yet; fine-tuning on this robot's demos is the identified fix. The camera pose, the measured floor (open tips touch at flange Z 84.9 mm, closed at 96.2 mm) and the box are in the prototype. Wrist camera works on USB 3 but made zero-shot worse; off by default. The Gemini work of 2026-11-16 is kept as history. See test-logs/2026-11-19_lab6_octo (section 23 is the day summary), then 2026-11-16_lab6_vla |
 
 Instructor tooling: `instructor/hardware-validation/UR_HardwareSmokeTest.m` plus the
@@ -94,15 +94,14 @@ its manual; make Lab 6 work, THEN update its docs. No manual edits before the co
 Do one step at a time and report; do not fan out into side edits (runbook, smoke test,
 manuals) without asking first.
 
-NEXT SESSION ON THE LAB PC (written 2026-11-30): `git pull`, then work through
-`instructor/hardware-validation/test-logs/2026-11-30_lab5_rev4/HARDWARE-CHECKLIST.md` with
-Ryan, top to bottom. Lab 5 Rev4 has never been through MATLAB: start with block 2 (`checkcode`
-and `test_vision_offline` from batch) and block 3 (the no-robot dry run; it uses `input()` and
-a file chooser, so Ryan runs it from the desktop). Fix what lint or the dry run finds in
-place, smallest change, and log it in a new `test-logs/<date>_lab5_rev4_hw/HANDOFF-NOTES.md`
-together with the "numbers to bring back" at the end of the checklist. The manual is rebuilt
-with `build_lab5_rev4.py` on the Mac; on the PC, patch wording in the docx as in
-`test-logs/2026-11-16_lab4_hw/` or note it for the Mac. Rev4 is NOT on Box yet.
+12. `instructor/hardware-validation/test-logs/2026-11-30_lab5_rev4_hw/HANDOFF-NOTES.md`
+   (PC 17, afternoon: checklist blocks 2 to 5 done, Rev4 code verified on the robot from batch
+   with Ryan at the e-stop, two code changes, the Rev5 manual change list, what is still open).
+
+NEXT (written 2026-11-30 evening): on the Mac, build Lab 5 Rev5 from the seven-item list in the
+2026-11-30_lab5_rev4_hw notes and put it on Box. On the lab PC, the open checklist items: block
+6 failure cases, block 7 URSim, `UR_CalibrateCamera`'s typed-go prompts on the robot, and a
+student-style calibration by hand touches (expect 2 to 4 mm RMS). Then Lab 6.
 
 Next PC checklist, before anything else:
 - Static IP on the robot NIC (IT sets it; robot 192.168.1.10, PC 192.168.1.11 on PC 21,
@@ -126,12 +125,17 @@ Next PC checklist, before anything else:
   Speed slider at 100 percent, or at least 50, and left alone during timed moves.
 
 ## Hard rules
-1. **You never move the robot from a batch command.** Scripts that move the robot
-   (`UR_HardwareSmokeTest` without `DryRun=true`, `UR_PickPlace_Lab`, `UR_VisionPick_Lab`,
-   `UR_VLA_Lab`) are run by Ryan from the MATLAB desktop with the e-stop in hand. You may run
-   `matlab -batch` for lint (`checkcode`), the offline tests (`test_vision_offline`,
-   `test_vlm_offline`), `UR_FK_Lab_KEY`, a camera capture, the live Gemini test, and
-   `UR_HardwareSmokeTest(DryRun=true, ...)`. `input()` does not work in batch mode.
+1. **You move the robot from a batch command only when Ryan has said so in the current
+   session** (rule relaxed by Ryan on 2026-11-30: he is at the e-stop, the slider is at 25
+   percent and the safety planes are set). Announce what the next batch script will move
+   before you run it, one motion script at a time, and never from a background command.
+   Without that go-ahead, scripts that move the robot (`UR_HardwareSmokeTest` without
+   `DryRun=true`, `UR_PickPlace_Lab`, `UR_VisionPick_Lab`, `UR_VLA_Lab`) are run by Ryan from
+   the MATLAB desktop with the e-stop in hand. Lint (`checkcode`), the offline tests
+   (`test_vision_offline`, `test_vlm_offline`), `UR_FK_Lab_KEY`, camera captures, robot
+   reads, the live Gemini test and `UR_HardwareSmokeTest(DryRun=true, ...)` are always fine
+   in batch. `input()` does not work in batch mode. This relaxation is for Ryan's own
+   verification sessions; the student scripts keep every prompt and confirmation.
    Note: a batch MATLAB that opens the camera while the desktop MATLAB holds it will hang;
    only one process can own the camera.
 2. **Do not remove the safety scaffolding** in the student scripts: NaN placeholders that

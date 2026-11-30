@@ -1,0 +1,24 @@
+[13:49:56] joints [4.67, -109.19, -101.84, -60.12, 89.28, 184.34]  flange X 0.3558 Y -0.1036 Z 0.1782  server: Not Executing
+
+--- gripper open (release) ---
+release returned after 1.1 s
+
+--- straight lift of 10 cm first (gripper is down by the block) ---
+lifted after 21.6 s
+
+--- move_to_joints (student function) to the imaging pose ---
+move_to_joints -> 1 after 20.7 s
+at [0.95, -71.2, -33.84, -142.19, 89.36, 180.96]
+picture saved
+Ready by rule: [4 -108 -80 -82 90 180]  flange (0.380, -0.105, 0.262), 5.1 mm off target
+
+--- b_moveJ to Ready ---
+arrived after 20.5 s
+Ready flange pose [1.6406 0 -3.1416 0.38 -0.1048 0.2617]
+
+--- above spot 1, then down to grasp height ---
+both moves done after 36.2 s
+AT SPOT 1: flange [1.6406 0 -3.1416 0.31 -0.19 0.105]
+joints [-10.38, -119.66, -111.65, -38.7, 90, 165.62]
+
+READY FOR THE BLOCK: put it between the open fingers, sides square to the fingers.

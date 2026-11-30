@@ -1,0 +1,23 @@
+Lab 5 values - PC COSE-SEC414-17, UR3e, PolyScope X 10.14, 2026-11-30 (Rev4 code)
+
+Camera: Intel RealSense D435i RGB, USB Webcams package, 1280x720, bird's-eye remount of 2026-11-30
+        (robot base at the TOP LEFT of the picture). webcamlist name:
+        "Intel(R) RealSense(TM) Depth Camera 435i RGB". Wrist camera unplugged.
+Table:  white paper sheet (Lab 6 leftover), room lights on. Red block about 50 mm.
+
+CONNECTION   s.robotIP = "192.168.1.10"; s.cobotName = 'universalUR3e'
+TASK 2       s.ready_pose   = [4 -108 -80 -82 90 180]            (rule pose, flange 0.380 -0.105 0.262)
+             s.imaging_pose = [0.95 -71.2 -33.84 -142.19 89.36 180.96]   (2026-11-04 pose, arm fully out of view)
+TASK 3       block h 0.01 s 0.78 v 0.49 (in the arm's shadow); sheet h 0.46 s 0.18 v 0.68
+             s.hsvLow = [0.96 0.48 0.19]; s.hsvHigh = [0.06 1.00 1.00]   -> one blob at every spot
+TASK 4       s.UV = [ 377.1 403.5 ; 537.4 395.8 ; 533.7 200.7 ; 374.7 204.0 ; 454.7 299.2 ];
+             s.XY = [ 0.3100 -0.1900 ; 0.4500 -0.1900 ; 0.4500 -0.0100 ; 0.3100 -0.0100 ; 0.3800 -0.1000 ];
+             residuals 1.31 0.85 1.35 0.82 1.50 mm, RMS 1.20 mm, scale 0.877 / 0.912 mm per px
+             (robot-defined placements: the robot carried the block, model FK positions are exact)
+TASK 5       s.ref_pick_pose = [1.6406 0 -3.1416 0.3100 -0.1900 0.1050]
+             s.place_pos     = [-22.47 -121.98 -92.71 -55.31 90 153.53]   (flange 0.31 -0.27 0.145)
+TASK 6       five batch picks: errors 1.4 1.4 2.4 1.2 1.8 mm (mean 1.6), cycle 41 s at 100 percent
+             student script UR_VisionPick_Lab: picked a block 13 cm outside the area, 33.1 s at 100 percent
+Timing       about 20.5 s per move at a 25 percent slider (EndTime 5), about 10 s at 50, about 6 s at 100
+Pendant      no hand moves while a program plays; Robotiq screen works while playing; Play does not
+             move the robot; Move-screen X, Y = readCartesianPose(4:5) with the tool straight down

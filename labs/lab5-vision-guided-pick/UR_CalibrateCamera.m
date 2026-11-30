@@ -55,7 +55,7 @@ function UR_CalibrateCamera()
     else
         ur = [];
         fprintf('\n  useRobot is false in lab5_settings.m: no robot is connected.\n');
-        fprintf('  You will type the base X and Y of each mark instead of touching it (Appendix A).\n');
+        fprintf('  There is no touch: the X and Y of each mark come from Table A2 (Appendix A).\n');
     end
     canMove = s.useRobot && ~any(isnan(s.ready_pose)) && ~any(isnan(s.imaging_pose));
     if canMove
@@ -95,9 +95,11 @@ function UR_CalibrateCamera()
                     continue
                 end
             end
-        else
+        elseif s.useRobot
             input(sprintf(['  Put the block at spot %d, jog the arm OUT of the camera view,\n' ...
                            '  then press Enter to take the picture: '], k), 's');
+        else
+            input(sprintf('  Press Enter to load the saved picture mark%d.png: ', k), 's');
         end
         img = lab5_picture(s, sprintf('mark%d.png', k));
         [uv, mask] = detect_block(img, hsvLow, hsvHigh, minAreaPx);
@@ -136,12 +138,9 @@ function UR_CalibrateCamera()
             p = readCartesianPose(ur);
             fprintf('  Flange at X = %.4f m, Y = %.4f m, Z = %.4f m (base frame).\n\n', p(4), p(5), p(6));
         else
-            xy = input(sprintf('  Type the base X and Y of mark %d in meters, as [X Y] (Table A1): ', k));
-            if ~isnumeric(xy) || numel(xy) ~= 2
-                fprintf('  Expected two numbers in square brackets, for example [0.3500 -0.0500].\n\n');
-                continue
-            end
-            p = [nan nan nan xy(1) xy(2) nan];
+            % 2026-11-30 (Ryan): no robot, so no touch. The student takes X and Y from Table A2
+            % and types them into s.XY of lab5_settings.m, as a robot student copies Table 4.
+            p = nan(1, 6);
             fprintf('\n');
         end
 
@@ -154,6 +153,20 @@ function UR_CalibrateCamera()
     %% ====================================================================
     %  FIT AND REPORT
     %  ====================================================================
+    if ~s.useRobot
+        fprintf('===============================================================\n');
+        fprintf('  Pixel positions of the five marks\n');
+        fprintf('===============================================================\n');
+        fprintf('  Paste these over the five s.UV lines in TASK 4 of lab5_settings.m:\n\n');
+        print_rows('UV', UV, '%7.1f %7.1f');
+        fprintf('\n  There was no touch, so s.XY is yours to fill: type the X and Y of each mark\n');
+        fprintf('  from Table A2 into the five s.XY rows in TASK 4 of lab5_settings.m, in the\n');
+        fprintf('  same order (placement 1 is mark 1).\n');
+        fprintf('  Save the file and run UR_VisionPick_Lab: it fits the map and prints the five\n');
+        fprintf('  residuals and the RMS. One residual far above the others means two rows are\n');
+        fprintf('  not the same mark.\n\n');
+        return
+    end
     [~, res_mm, rms_mm] = fit_pixel_to_base(UV, XY);
     fprintf('===============================================================\n');
     fprintf('  Calibration result\n');
@@ -171,33 +184,34 @@ function UR_CalibrateCamera()
 
     % --- lines to paste into lab5_settings.m ---
     fprintf('  Paste these into lab5_settings.m (TASK 4 and TASK 5) and copy them to Table 4:\n\n');
-    fprintf('    s.UV = [ ');
-    for k = 1:nPlacements
-        fprintf('%7.1f %7.1f', UV(k, 1), UV(k, 2));
-        if k < nPlacements, fprintf(' ;   %% placement %d\n             ', k); else, fprintf(' ];  %% placement %d\n', k); end
-    end
-    fprintf('    s.XY = [ ');
-    for k = 1:nPlacements
-        fprintf('%8.4f %8.4f', XY(k, 1), XY(k, 2));
-        if k < nPlacements, fprintf(' ;   %% placement %d\n             ', k); else, fprintf(' ];  %% placement %d\n', k); end
-    end
-    if s.useRobot
-        fprintf('    s.ref_pick_pose = [%.4f %.4f %.4f %.4f %.4f %.4f];   %% touch pose at placement 1\n\n', touchPose(1, :));
-    else
-        fprintf('\n  (No robot: there is no touch pose, so s.ref_pick_pose stays nan.)\n\n');
-    end
+    print_rows('UV', UV, '%7.1f %7.1f');
+    print_rows('XY', XY, '%8.4f %8.4f');
+    fprintf('    s.ref_pick_pose = [%.4f %.4f %.4f %.4f %.4f %.4f];   %% touch pose at placement 1\n\n', touchPose(1, :));
 
     % --- keep a copy next to this script for your report ---
     outFile = fullfile(fileparts(mfilename('fullpath')), 'calibration_results.txt');
     fid = fopen(outFile, 'w');
     fprintf(fid, 'UR_CalibrateCamera %s\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm')));
     for k = 1:nPlacements
+        % sprintf, not join(string(...)): string(nan) is a missing string that fprintf rejects
+        % (crashed the no-robot run on 2026-11-30).
         fprintf(fid, 'placement %d: u=%.1f v=%.1f  X=%.4f Y=%.4f  touch pose [%s]  residual %.2f mm\n', ...
-            k, UV(k, 1), UV(k, 2), XY(k, 1), XY(k, 2), join(string(round(touchPose(k, :), 4)), ' '), res_mm(k));
+            k, UV(k, 1), UV(k, 2), XY(k, 1), XY(k, 2), strtrim(sprintf('%.4f ', touchPose(k, :))), res_mm(k));
     end
     fprintf(fid, 'RMS %.2f mm\n', rms_mm);
     fclose(fid);
     fprintf('  Saved a copy to %s\n\n', outFile);
+end
+
+% -------------------------------------------------------------------------
+function print_rows(name, M, fmt)
+%PRINT_ROWS  Print an n x 2 matrix as the s.<name> = [ ... ]; lines of lab5_settings.m.
+    n = size(M, 1);
+    fprintf('    s.%s = [ ', name);
+    for k = 1:n
+        fprintf(fmt, M(k, 1), M(k, 2));
+        if k < n, fprintf(' ;   %% placement %d\n             ', k); else, fprintf(' ];  %% placement %d\n', k); end
+    end
 end
 
 % -------------------------------------------------------------------------
