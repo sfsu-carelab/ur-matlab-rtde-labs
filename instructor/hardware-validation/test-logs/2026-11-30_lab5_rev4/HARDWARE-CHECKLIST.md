@@ -9,8 +9,8 @@ This list replaces `../2026-11-25_lab5_rev3/MONDAY-CHECKLIST.md`.
       34 cm up, pitched 42 degrees). Lab 5 needs it looking DOWN at the table from above, as on
       2026-11-04. Remount it bird's-eye, or confirm that it already is. A steeply pitched
       camera breaks the affine map (expect RMS well over 5 mm).
-- [ ] Camera on a USB 3 cable and port. Note which plug the PC end has (the manual says
-      USB-C or USB-A, both fine if USB 3).
+- [ ] Camera on the supplied cable in a USB-C port (what the manual tells students; all
+      stations have USB-C). USB-A on USB 3 is mentioned only as an untested alternative.
 
 ## 1. Get the files and open the manual (10 min)
 - [ ] On PC 17: `git pull`. `labs/lab5-vision-guided-pick` now has 12 `.m` files, two
