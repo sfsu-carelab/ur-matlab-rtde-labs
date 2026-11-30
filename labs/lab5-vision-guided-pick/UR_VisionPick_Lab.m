@@ -21,78 +21,57 @@ function UR_VisionPick_Lab()
 %   NOTE: Stage 1 moves the robot to the imaging pose as soon as the script
 %   starts, without asking. Only the pick (Stage 4) waits for a typed yes.
 %
-%   Required files (same folder): capture_realsense.m, detect_block.m,
-%   fit_pixel_to_base.m, pixel_to_base.m (measure_color.m helps with TASK 3)
+%   Your values (poses, thresholds, calibration) are NOT typed into this file.
+%   They live in lab5_settings.m, which this script reads every time it runs.
+%
+%   Required files (same folder): lab5_settings.m, lab5_picture.m,
+%   capture_realsense.m, detect_block.m, fit_pixel_to_base.m, pixel_to_base.m
 %
 %   API reference:
 %     https://www.mathworks.com/help/robotics/urseries/ref/urrtdeclient.html
 
     %% ====================================================================
-    %  CONNECTION (as in Lab 2 / Lab 4)
+    %  SETTINGS (edit them in lab5_settings.m, not here)
     %  ====================================================================
-    robotIP = "192.168.1.10";      % TODO: your robot's IP address
-    % CobotName must match the arm: the default is universalUR5e, and readCartesianPose /
-    % sendCartesianPoseAndWait use that model's kinematics (seen on hardware 2026-10-28).
-    ur = urRTDEClient(robotIP, 'CobotName', 'universalUR3e');
-    fprintf('\n  Connected to %s.\n', robotIP);
-
-    %% ====================================================================
-    %  TASK 2 - IMAGING POSE (joint angles, degrees)
-    %  ====================================================================
-    %  The camera is fixed above the table. Jog the robot to a parking pose
-    %  that is completely out of the camera's view, then record the joint angles.
-    imaging_pose = nan(1,6);       % TODO: [J1 J2 J3 J4 J5 J6] in degrees
-
-    %% ====================================================================
-    %  TASK 3 - COLOR THRESHOLDS (HSV, each channel 0..1)
-    %  ====================================================================
-    %  Tune these until the overlay shows one clean blob on your block.
-    %  Red blocks need a wrap-around hue band, e.g. low h=0.95, high h=0.05.
-    hsvLow    = [0.25 0.35 0.25];
-    hsvHigh   = [0.45 1.00 1.00];
-    minAreaPx = 200;
-
-    %% ====================================================================
-    %  TASK 4 - PIXEL-TO-BASE CALIBRATION (from Part 4, Table 4)
-    %  ====================================================================
-    %  One row per calibration placement: pixel centroid and the base-frame
-    %  X,Y of the tool flange with the gripper on the same spot. UR_CalibrateCamera walks you
-    %  through the placements and prints these two lines ready to paste.
-    UV = [ nan nan ;               % TODO: [u v] placement 1
-           nan nan ;               % TODO: placement 2
-           nan nan ;               % TODO: placement 3
-           nan nan ;               % TODO: placement 4
-           nan nan ];              % TODO: placement 5
-    XY = [ nan nan ;               % TODO: [X Y] in METERS, placement 1
-           nan nan ;               % TODO: placement 2
-           nan nan ;               % TODO: placement 3
-           nan nan ;               % TODO: placement 4
-           nan nan ];              % TODO: placement 5
-
-    %% ====================================================================
-    %  TASK 5 - PICK REFERENCE (from Part 4) AND PLACE WAYPOINT (from Part 5)
-    %  ====================================================================
-    %  ref_pick_pose: UR_CalibrateCamera prints it from your placement 1 touch
-    %  (or touch down on a block ready to grasp and run readCartesianPose(ur)).
-    %  It supplies the gripper orientation and the pick height; the script
-    %  replaces only X and Y with the detected block position.
-    ref_pick_pose = nan(1,6);      % TODO: [thetaz thetay thetax x y z] from readCartesianPose
-    place_pos     = nan(1,6);      % TODO: [J1 J2 J3 J4 J5 J6] in degrees, drop-off waypoint
+    s = lab5_settings();
+    imaging_pose  = s.imaging_pose;    % TASK 2
+    hsvLow        = s.hsvLow;          % TASK 3
+    hsvHigh       = s.hsvHigh;
+    minAreaPx     = s.minAreaPx;
+    UV            = s.UV;              % TASK 4
+    XY            = s.XY;
+    ref_pick_pose = s.ref_pick_pose;   % TASK 5
+    place_pos     = s.place_pos;
 
     approach_dz   = 0.10;          % approach height above the pick (m)
-    moveEndTime   = 5;             % seconds scheduled per move (see Lab 4)
+    moveEndTime   = 5;             % seconds scheduled per move at a 100% slider
     gripSettle    = 0.5;
+
+    %% ====================================================================
+    %  CONNECTION
+    %  ====================================================================
+    % CobotName must match the arm: the default is universalUR5e, and readCartesianPose /
+    % sendCartesianPoseAndWait use that model's kinematics (seen on hardware 2026-10-28).
+    if s.useRobot
+        ur = urRTDEClient(s.robotIP, 'CobotName', s.cobotName);
+        fprintf('\n  Connected to %s.\n', s.robotIP);
+    else
+        ur = [];
+        fprintf('\n  useRobot is false in lab5_settings.m: no robot is connected and nothing will move.\n');
+    end
 
     %% ====================================================================
     %  STAGE 1 - move to the imaging pose and capture
     %  ====================================================================
-    if any(isnan(imaging_pose))
-        fprintf('  imaging_pose not set (TASK 2): fill it in, then run again.\n');
-        return
+    if s.useRobot
+        if any(isnan(imaging_pose))
+            fprintf('  imaging_pose not set (TASK 2 in lab5_settings.m): fill it in, then run again.\n');
+            return
+        end
+        fprintf('  Moving to the imaging pose...\n');
+        moveToJ(ur, imaging_pose, moveEndTime);
     end
-    fprintf('  Moving to the imaging pose...\n');
-    moveToJ(ur, imaging_pose, moveEndTime);
-    img = capture_realsense();
+    img = lab5_picture(s);         % the camera, or a saved picture when s.useCamera is false
     figure(1); clf; imshow(img); title('Camera view from the imaging pose');
 
     %% ====================================================================
@@ -103,7 +82,7 @@ function UR_VisionPick_Lab()
     imshow(labeloverlay(img, mask)); hold on;
     if any(isnan(uv))
         title('No blob passed the threshold - tune TASK 3 and run again');
-        fprintf('  No block detected: tune hsvLow/hsvHigh (TASK 3) and run again.\n');
+        fprintf('  No block detected: tune hsvLow/hsvHigh (TASK 3 in lab5_settings.m) and run again.\n');
         return
     end
     plot(uv(1), uv(2), 'r+', 'MarkerSize', 20, 'LineWidth', 2);
@@ -114,7 +93,7 @@ function UR_VisionPick_Lab()
     %  STAGE 3 - convert pixels to base coordinates
     %  ====================================================================
     if any(isnan(UV(:))) || any(isnan(XY(:)))
-        fprintf('  Calibration table not complete (TASK 4): fill UV and XY, then run again.\n');
+        fprintf('  Calibration table not complete (TASK 4 in lab5_settings.m): fill UV and XY, then run again.\n');
         return
     end
     [A, res_mm, rms_mm] = fit_pixel_to_base(UV, XY);
@@ -126,8 +105,13 @@ function UR_VisionPick_Lab()
     %% ====================================================================
     %  STAGE 4 - vision-guided pick
     %  ====================================================================
+    if ~s.useRobot
+        fprintf('  No robot is connected, so the pick is not run. With a robot or URSim, the\n');
+        fprintf('  gripper would now go to the predicted X and Y above.\n\n');
+        return
+    end
     if any(isnan(ref_pick_pose)) || any(isnan(place_pos))
-        fprintf('  ref_pick_pose / place_pos not set (TASK 5): fill them in, then run again.\n');
+        fprintf('  ref_pick_pose / place_pos not set (TASK 5 in lab5_settings.m): fill them in, then run again.\n');
         return
     end
     pick_pose = ref_pick_pose;  pick_pose(4:5) = tgt;      % swap in detected X,Y
@@ -143,7 +127,7 @@ function UR_VisionPick_Lab()
 
     % 2026-11-25 review: nothing opened the gripper before the descent, so a gripper left
     % closed by an earlier aborted run would be driven onto the block. Open it first, as
-    % UR_PickPlace_Lab does at Ready. (Added on the Mac; not yet run on the robot.)
+    % UR_PickPlace_Lab does at Ready.
     fprintf('  Opening gripper...\n');                grip(ur, 'release', gripSettle);
     t0 = tic;
     fprintf('  [1/7] Approach above the block...\n'); moveToC(ur, pre_pose,  moveEndTime);

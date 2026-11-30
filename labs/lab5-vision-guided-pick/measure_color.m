@@ -14,8 +14,10 @@ function c = measure_color()
 %   (close to 0 or to 1) from averaging to a wrong color.
 %
 %   This function only uses the camera. It does not connect to the robot.
+%   With s.useCamera = false in lab5_settings.m it uses the saved picture
+%   mark5.png (block at the centre of the pick area) instead of the camera.
 
-    img = capture_realsense();
+    img = lab5_picture(lab5_settings(), 'mark5.png');
     figure(1); clf; imshow(img);
     names = {'block', 'table'};
     c = nan(2, 3);

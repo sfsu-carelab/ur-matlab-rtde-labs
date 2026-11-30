@@ -2,17 +2,23 @@ function UR_CalibrateCamera()
 %UR_CALIBRATECAMERA  Guided pixel-to-base calibration for Lab 5, Part 4.
 %
 %   Run this from the MATLAB desktop once the camera is mounted, the robot is
-%   connected and the thresholds below find your block. It walks you through
-%   five block placements (the four corners of the pick area and its
-%   centre). For each one it:
+%   connected and the thresholds in lab5_settings.m find your block. It walks
+%   you through five block placements (the four corners of the pick area and
+%   its centre). For each one it:
 %     1. waits for you to put the block down with the arm OUT OF THE CAMERA
-%        VIEW and press Enter, then takes a picture and finds the block;
+%        VIEW, then takes a picture and finds the block;
 %     2. waits for you to jog the open gripper onto the block (centred, at
 %        grasp height, pointing straight down) and press Enter, then reads
 %        the pose of the tool flange over RTDE (readCartesianPose).
-%   The script never moves the robot. At the end it fits the map, prints the
-%   residuals and prints the UV, XY and ref_pick_pose lines ready to paste
-%   into UR_VisionPick_Lab.m (TASK 4 and TASK 5) and into Table 4.
+%   At the end it fits the map, prints the residuals and prints the UV, XY
+%   and ref_pick_pose lines ready to paste into lab5_settings.m (TASK 4 and
+%   TASK 5) and into Table 4.
+%
+%   The script moves the robot ONLY when you type go at one of its two
+%   prompts: to the imaging pose before a picture, and to your Ready position
+%   before a touch. Those two moves need ready_pose and imaging_pose in
+%   lab5_settings.m and the server program playing. A plain Enter never moves
+%   the robot, and you can always jog to both poses by hand instead.
 %
 %   Tips (from the 2026-11-04 hardware run):
 %     - Spread the spots over the whole area you will pick from. Points
@@ -24,26 +30,39 @@ function UR_CalibrateCamera()
 %       as ref_pick_pose, which sets the pick height and gripper orientation.
 %
 %   Prerequisites: the support packages and the camera on USB 3, as for
-%   UR_VisionPick_Lab. This script only reads the robot, so the server program
-%   does not have to be playing: stop it on the pendant so that you can jog.
+%   UR_VisionPick_Lab. Reading the robot works whether the server program is
+%   playing or stopped; moving it (go) needs the program playing.
 
     %% ====================================================================
-    %  SETTINGS - copy these from UR_VisionPick_Lab.m (CONNECTION and TASK 3)
+    %  SETTINGS (edit them in lab5_settings.m, not here)
     %  ====================================================================
-    robotIP   = "192.168.1.10";        % TODO: your robot's IP address
-    hsvLow    = [0.25 0.35 0.25];      % TODO: same thresholds as TASK 3
-    hsvHigh   = [0.45 1.00 1.00];
-    minAreaPx = 200;
+    s = lab5_settings();
+    hsvLow      = s.hsvLow;
+    hsvHigh     = s.hsvHigh;
+    minAreaPx   = s.minAreaPx;
     nPlacements = 5;                   % four corners of the pick area plus its centre
+    moveEndTime = 5;                   % seconds per go move at a 100% slider
+    clearance   = 0.05;                % a go move is refused within this height (m) of the last touch
 
     %% ====================================================================
-    %  CONNECT (read-only use of the robot)
+    %  CONNECT
     %  ====================================================================
-    ur = urRTDEClient(robotIP, 'CobotName', 'universalUR3e');
-    q = readJointConfiguration(ur);
-    fprintf('\n  Connected to %s. Joints (deg): [%s]\n', robotIP, ...
-        join(string(round(rad2deg(q), 1)), ', '));
-    fprintf('  This script never moves the robot. You jog it from the pendant.\n\n');
+    if s.useRobot
+        ur = urRTDEClient(s.robotIP, 'CobotName', s.cobotName);
+        q = readJointConfiguration(ur);
+        fprintf('\n  Connected to %s. Joints (deg): [%s]\n', s.robotIP, ...
+            join(string(round(rad2deg(q), 1)), ', '));
+    else
+        ur = [];
+        fprintf('\n  useRobot is false in lab5_settings.m: no robot is connected.\n');
+        fprintf('  You will type the base X and Y of each mark instead of touching it (Appendix A).\n');
+    end
+    canMove = s.useRobot && ~any(isnan(s.ready_pose)) && ~any(isnan(s.imaging_pose));
+    if canMove
+        fprintf('  The robot moves only when you type go. A plain Enter never moves it.\n\n');
+    else
+        fprintf('  This run never moves the robot. You jog it from the pendant.\n\n');
+    end
 
     UV = nan(nPlacements, 2);
     XY = nan(nPlacements, 2);
@@ -59,9 +78,28 @@ function UR_CalibrateCamera()
         fprintf('---------------------------------------------------------------\n');
 
         % --- 1. picture with the arm out of view ---
-        input(sprintf(['  Put the block at spot %d, jog the arm OUT of the camera view,\n' ...
-                       '  then press Enter to take the picture: '], k), 's');
-        img = capture_realsense();
+        if canMove
+            fprintf('  Put the block at spot %d. To let the robot clear the picture: jog straight up,\n', k);
+            fprintf('  press Play on the server program, then type go and press Enter (moves to the\n');
+            a = input('  imaging pose). If the arm is already clear, just press Enter: ', 's');
+            if strcmpi(strtrim(a), 'go')
+                p = readCartesianPose(ur);
+                if k > 1 && p(6) < touchPose(k-1, 6) + clearance
+                    fprintf('  NOT MOVED: the gripper is still down at the last touch. Jog straight up\n');
+                    fprintf('  at least 10 cm with the Z button first.\n\n');
+                    continue
+                end
+                fprintf('  Moving to the imaging pose...\n');
+                if ~move_to_joints(ur, s.imaging_pose, moveEndTime)
+                    fprintf('  The robot did not arrive. Is the server program playing (Green)?\n\n');
+                    continue
+                end
+            end
+        else
+            input(sprintf(['  Put the block at spot %d, jog the arm OUT of the camera view,\n' ...
+                           '  then press Enter to take the picture: '], k), 's');
+        end
+        img = lab5_picture(s, sprintf('mark%d.png', k));
         [uv, mask] = detect_block(img, hsvLow, hsvHigh, minAreaPx);
         figure(1); clf; imshow(labeloverlay(img, mask)); hold on;
         if any(isnan(uv))
@@ -80,10 +118,32 @@ function UR_CalibrateCamera()
         end
 
         % --- 2. touch with the gripper ---
-        input(['  Now jog the OPEN gripper onto the block: centred, at grasp height,\n' ...
-               '  pointing straight down. Do not move the block. Press Enter when it is there: '], 's');
-        p = readCartesianPose(ur);
-        fprintf('  Flange at X = %.4f m, Y = %.4f m, Z = %.4f m (base frame).\n\n', p(4), p(5), p(6));
+        if s.useRobot
+            if canMove
+                a = input(['  Type go and press Enter to send the robot to your Ready position,\n' ...
+                           '  or just press Enter to jog there yourself: '], 's');
+                if strcmpi(strtrim(a), 'go')
+                    fprintf('  Moving to Ready...\n');
+                    if ~move_to_joints(ur, s.ready_pose, moveEndTime)
+                        fprintf('  The robot did not arrive. Is the server program playing (Green)?\n');
+                        fprintf('  Jog to Ready by hand instead.\n');
+                    end
+                end
+                fprintf('  Now STOP the server program so that you can jog.\n');
+            end
+            input(['  Jog the OPEN gripper onto the block with X, Y and Z only: centred, at grasp\n' ...
+                   '  height, pointing straight down. Do not move the block. Press Enter when it is there: '], 's');
+            p = readCartesianPose(ur);
+            fprintf('  Flange at X = %.4f m, Y = %.4f m, Z = %.4f m (base frame).\n\n', p(4), p(5), p(6));
+        else
+            xy = input(sprintf('  Type the base X and Y of mark %d in meters, as [X Y] (Table A1): ', k));
+            if ~isnumeric(xy) || numel(xy) ~= 2
+                fprintf('  Expected two numbers in square brackets, for example [0.3500 -0.0500].\n\n');
+                continue
+            end
+            p = [nan nan nan xy(1) xy(2) nan];
+            fprintf('\n');
+        end
 
         UV(k, :) = uv;
         XY(k, :) = p(4:5);
@@ -109,19 +169,23 @@ function UR_CalibrateCamera()
         fprintf('  Run the script again and repeat all the placements.\n\n');
     end
 
-    % --- lines to paste into UR_VisionPick_Lab.m ---
-    fprintf('  Paste these into UR_VisionPick_Lab.m (TASK 4 and TASK 5) and copy them to Table 4:\n\n');
-    fprintf('    UV = [ ');
+    % --- lines to paste into lab5_settings.m ---
+    fprintf('  Paste these into lab5_settings.m (TASK 4 and TASK 5) and copy them to Table 4:\n\n');
+    fprintf('    s.UV = [ ');
     for k = 1:nPlacements
         fprintf('%7.1f %7.1f', UV(k, 1), UV(k, 2));
-        if k < nPlacements, fprintf(' ;   %% placement %d\n           ', k); else, fprintf(' ];  %% placement %d\n', k); end
+        if k < nPlacements, fprintf(' ;   %% placement %d\n             ', k); else, fprintf(' ];  %% placement %d\n', k); end
     end
-    fprintf('    XY = [ ');
+    fprintf('    s.XY = [ ');
     for k = 1:nPlacements
         fprintf('%8.4f %8.4f', XY(k, 1), XY(k, 2));
-        if k < nPlacements, fprintf(' ;   %% placement %d\n           ', k); else, fprintf(' ];  %% placement %d\n', k); end
+        if k < nPlacements, fprintf(' ;   %% placement %d\n             ', k); else, fprintf(' ];  %% placement %d\n', k); end
     end
-    fprintf('    ref_pick_pose = [%.4f %.4f %.4f %.4f %.4f %.4f];   %% touch pose at placement 1\n\n', touchPose(1, :));
+    if s.useRobot
+        fprintf('    s.ref_pick_pose = [%.4f %.4f %.4f %.4f %.4f %.4f];   %% touch pose at placement 1\n\n', touchPose(1, :));
+    else
+        fprintf('\n  (No robot: there is no touch pose, so s.ref_pick_pose stays nan.)\n\n');
+    end
 
     % --- keep a copy next to this script for your report ---
     outFile = fullfile(fileparts(mfilename('fullpath')), 'calibration_results.txt');

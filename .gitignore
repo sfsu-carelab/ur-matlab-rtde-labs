@@ -18,3 +18,4 @@ archive/
 **/instructor/*Solutions*
 QArm*/
 calibration_results.txt
+__pycache__/
