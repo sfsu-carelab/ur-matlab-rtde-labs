@@ -61,6 +61,26 @@ it does, the stale command must be cleared before the manual's stop-then-Play st
 Also test: `UR_CalibrateCamera` start opens a closed gripper; run it twice in a row (the
 server script may skip a repeated release, which only prints the hint).
 
+## Tested on PC 17 the same evening (after `git pull` of 9fc1d6c, Ryan at the e-stop)
+- `checkcode` on `UR_CalibrateCamera.m`, `UR_GoTo.m`, `UR_VisionPick_Lab.m`, `lab5_settings.m`:
+  0 messages. `test_vision_offline`: ALL PASS.
+- Gripper test (program playing): the gripper was closed from batch, then `UR_CalibrateCamera` was
+  started in batch twice (it dies at its first `input()` there, after the new start-up code).
+  Run 1: "Opening the gripper..." and the gripper opened (Ryan watched it close, then open).
+  Run 2 (already open): the server did not report the repeated release, so the hint "The gripper
+  did not report that it opened. If it is still closed, press Play ..." printed and the script
+  went on, as predicted above. Script `s4_gripper_open_test.m` in `batch/` here.
+- Stale-command test (program STOPPED): the student `move_to_joints` to Ready returned false after
+  5.4 s, arm still. Ryan then pressed Play: THE ARM STAYED STILL. A refused move does not fire on
+  Play, so the manual's stop-then-Play steps are safe. Script `s5_stale_command_test.m`.
+- Decision 1 above (Task 4 touch with the X, Y, Z buttons, not Freedrive): Ryan did not object.
+- Rev5 docx opened in Word 365 through COM on PC 17 (read only): no repair prompt; 7 tables with
+  12, 4, 5, 7, 6, 4, 11 rows; 7 inline pictures; 25 OMath objects ((u, v), (X, Y) and the affine
+  equations); 21 pages, 449 paragraphs. Word's own list numbering restarts at 1 for Task 1 (5
+  steps), Task 2 (8), Task 3 (8), Task 4 (10), Task 5 (3), Task 6 (6) and Appendix A (9). Text
+  contains no em dash, no "jog", no "tape mark". The figures were not looked at page by page
+  (no PDF renderer on the PC); the PNGs in `figures/` were checked on the Mac.
+
 ## Still open (unchanged from the hardware notes)
 `UR_CalibrateCamera` typed-go prompts on the robot; block 6 failure cases; URSim (block 7,
 Appendix A's URSim rows are still unverified); a student-style calibration with hand
