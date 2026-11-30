@@ -11,7 +11,7 @@ function UR_GoTo(name)
 %   The poses are read from lab5_settings.m. The server program must be
 %   playing on the Teach Pendant (its node is Green). The robot moves in a
 %   straight joint move from wherever it is, so if the gripper is near the
-%   table or a block, jog straight up first. The move starts only after you
+%   table or a block, raise the gripper first. The move starts only after you
 %   type go.
 
     if nargin < 1

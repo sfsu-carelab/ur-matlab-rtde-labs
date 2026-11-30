@@ -7,7 +7,7 @@ function UR_CalibrateCamera()
 %   its centre). For each one it:
 %     1. waits for you to put the block down with the arm OUT OF THE CAMERA
 %        VIEW, then takes a picture and finds the block;
-%     2. waits for you to jog the open gripper onto the block (centred, at
+%     2. waits for you to bring the open gripper onto the block (centred, at
 %        grasp height, pointing straight down) and press Enter, then reads
 %        the pose of the tool flange over RTDE (readCartesianPose).
 %   At the end it fits the map, prints the residuals and prints the UV, XY
@@ -18,7 +18,7 @@ function UR_CalibrateCamera()
 %   prompts: to the imaging pose before a picture, and to your Ready position
 %   before a touch. Those two moves need ready_pose and imaging_pose in
 %   lab5_settings.m and the server program playing. A plain Enter never moves
-%   the robot, and you can always jog to both poses by hand instead.
+%   the robot, and you can always move to both poses from the pendant instead.
 %
 %   Tips (from the 2026-11-04 hardware run):
 %     - Spread the spots over the whole area you will pick from. Points
@@ -61,7 +61,7 @@ function UR_CalibrateCamera()
     if canMove
         fprintf('  The robot moves only when you type go. A plain Enter never moves it.\n\n');
     else
-        fprintf('  This run never moves the robot. You jog it from the pendant.\n\n');
+        fprintf('  This run never moves the robot. You move it from the pendant.\n\n');
     end
 
     UV = nan(nPlacements, 2);
@@ -79,13 +79,13 @@ function UR_CalibrateCamera()
 
         % --- 1. picture with the arm out of view ---
         if canMove
-            fprintf('  Put the block at spot %d. To let the robot clear the picture: jog straight up,\n', k);
+            fprintf('  Put the block at spot %d. To let the robot clear the picture: raise the gripper,\n', k);
             fprintf('  press Play on the server program, then type go and press Enter (moves to the\n');
             a = input('  imaging pose). If the arm is already clear, just press Enter: ', 's');
             if strcmpi(strtrim(a), 'go')
                 p = readCartesianPose(ur);
                 if k > 1 && p(6) < touchPose(k-1, 6) + clearance
-                    fprintf('  NOT MOVED: the gripper is still down at the last touch. Jog straight up\n');
+                    fprintf('  NOT MOVED: the gripper is still down at the last touch. Raise it\n');
                     fprintf('  at least 10 cm with the Z button first.\n\n');
                     continue
                 end
@@ -96,7 +96,7 @@ function UR_CalibrateCamera()
                 end
             end
         elseif s.useRobot
-            input(sprintf(['  Put the block at spot %d, jog the arm OUT of the camera view,\n' ...
+            input(sprintf(['  Put the block at spot %d, move the arm OUT of the camera view (Freedrive),\n' ...
                            '  then press Enter to take the picture: '], k), 's');
         else
             input(sprintf('  Press Enter to load the saved picture mark%d.png: ', k), 's');
@@ -123,17 +123,17 @@ function UR_CalibrateCamera()
         if s.useRobot
             if canMove
                 a = input(['  Type go and press Enter to send the robot to your Ready position,\n' ...
-                           '  or just press Enter to jog there yourself: '], 's');
+                           '  or just press Enter to move there yourself: '], 's');
                 if strcmpi(strtrim(a), 'go')
                     fprintf('  Moving to Ready...\n');
                     if ~move_to_joints(ur, s.ready_pose, moveEndTime)
                         fprintf('  The robot did not arrive. Is the server program playing (Green)?\n');
-                        fprintf('  Jog to Ready by hand instead.\n');
+                        fprintf('  Send it to Ready from the pendant instead.\n');
                     end
                 end
-                fprintf('  Now STOP the server program so that you can jog.\n');
+                fprintf('  Now STOP the server program so that the pendant can move the arm.\n');
             end
-            input(['  Jog the OPEN gripper onto the block with X, Y and Z only: centred, at grasp\n' ...
+            input(['  Bring the OPEN gripper onto the block with the X, Y and Z buttons only (no Freedrive): centred, at grasp\n' ...
                    '  height, pointing straight down. Do not move the block. Press Enter when it is there: '], 's');
             p = readCartesianPose(ur);
             fprintf('  Flange at X = %.4f m, Y = %.4f m, Z = %.4f m (base frame).\n\n', p(4), p(5), p(6));
