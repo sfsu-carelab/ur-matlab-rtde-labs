@@ -5,8 +5,8 @@ function UR_CalibrateCamera()
 %   connected and the thresholds in lab5_settings.m find your block. It walks
 %   you through five block placements (the four corners of the pick area and
 %   its centre). For each one it:
-%     1. waits for you to put the block down with the arm OUT OF THE CAMERA
-%        VIEW, then takes a picture and finds the block;
+%     1. waits for you to put the block down with the arm CLEAR OF THE PICK
+%        AREA, then takes a picture and finds the block;
 %     2. waits for you to bring the open gripper onto the block (centred, at
 %        grasp height, pointing straight down) and press Enter, then reads
 %        the pose of the tool flange over RTDE (readCartesianPose).
@@ -14,7 +14,9 @@ function UR_CalibrateCamera()
 %   and ref_pick_pose lines ready to paste into lab5_settings.m (TASK 4 and
 %   TASK 5) and into Table 4.
 %
-%   The script moves the robot ONLY when you type go at one of its two
+%   When it starts, the script opens the gripper through the server program
+%   (which also activates it), so you do not need the Robotiq screen.
+%   The script moves the ARM only when you type go at one of its two
 %   prompts: to the imaging pose before a picture, and to your Ready position
 %   before a touch. Those two moves need ready_pose and imaging_pose in
 %   lab5_settings.m and the server program playing. A plain Enter never moves
@@ -52,6 +54,13 @@ function UR_CalibrateCamera()
         q = readJointConfiguration(ur);
         fprintf('\n  Connected to %s. Joints (deg): [%s]\n', s.robotIP, ...
             join(string(round(rad2deg(q), 1)), ', '));
+        % 2026-11-30 (Ryan): the script opens the gripper itself, so that nobody has to do it
+        % from the Robotiq screen. The server script activates the gripper before opening it.
+        fprintf('  Opening the gripper...\n');
+        if ~open_gripper(ur)
+            fprintf('  The gripper did not report that it opened. If it is still closed, press Play\n');
+            fprintf('  on the server program (its node must be Green) and run this script again.\n');
+        end
     else
         ur = [];
         fprintf('\n  useRobot is false in lab5_settings.m: no robot is connected.\n');
@@ -59,9 +68,9 @@ function UR_CalibrateCamera()
     end
     canMove = s.useRobot && ~any(isnan(s.ready_pose)) && ~any(isnan(s.imaging_pose));
     if canMove
-        fprintf('  The robot moves only when you type go. A plain Enter never moves it.\n\n');
+        fprintf('  The arm moves only when you type go. A plain Enter never moves it.\n\n');
     else
-        fprintf('  This run never moves the robot. You move it from the pendant.\n\n');
+        fprintf('  This run never moves the arm. You move it from the pendant.\n\n');
     end
 
     UV = nan(nPlacements, 2);
@@ -79,7 +88,7 @@ function UR_CalibrateCamera()
 
         % --- 1. picture with the arm out of view ---
         if canMove
-            fprintf('  Put the block at spot %d. To let the robot clear the picture: raise the gripper,\n', k);
+            fprintf('  Put the block at mark %d. To let the robot clear the pick area: raise the gripper,\n', k);
             fprintf('  press Play on the server program, then type go and press Enter (moves to the\n');
             a = input('  imaging pose). If the arm is already clear, just press Enter: ', 's');
             if strcmpi(strtrim(a), 'go')
@@ -96,7 +105,7 @@ function UR_CalibrateCamera()
                 end
             end
         elseif s.useRobot
-            input(sprintf(['  Put the block at spot %d, move the arm OUT of the camera view (Freedrive),\n' ...
+            input(sprintf(['  Put the block at mark %d, move the arm clear of the pick area (Freedrive),\n' ...
                            '  then press Enter to take the picture: '], k), 's');
         else
             input(sprintf('  Press Enter to load the saved picture mark%d.png: ', k), 's');
@@ -107,7 +116,7 @@ function UR_CalibrateCamera()
         if any(isnan(uv))
             title(sprintf('Placement %d: no blob passed the threshold', k));
             fprintf('  No block found. Check the thresholds (TASK 3), the lighting,\n');
-            fprintf('  and that the arm is out of view. Press Enter to try this spot again.\n');
+            fprintf('  and that the arm is clear of the pick area. Press Enter to try this mark again.\n');
             input('', 's');
             continue
         end
@@ -178,7 +187,7 @@ function UR_CalibrateCamera()
     fprintf('  RMS %.2f mm  %s\n\n', rms_mm, pass_word(rms_mm));
     if rms_mm >= 5
         fprintf('  The fit is poor. Usual causes: the block moved between the picture and the\n');
-        fprintf('  touch, the gripper was tilted or not centred, or the arm was in the picture.\n');
+        fprintf('  touch, the gripper was tilted or not centred, or the arm was over the pick area.\n');
         fprintf('  Run the script again and repeat all the placements.\n\n');
     end
 
@@ -201,6 +210,39 @@ function UR_CalibrateCamera()
     fprintf(fid, 'RMS %.2f mm\n', rms_mm);
     fclose(fid);
     fprintf('  Saved a copy to %s\n\n', outFile);
+end
+
+% -------------------------------------------------------------------------
+function ok = open_gripper(ur)
+%OPEN_GRIPPER  Open the gripper through the server script; false if it did not respond.
+%   The same wait as waitForGripper in UR_VisionPick_Lab: the server script reports the
+%   gripper action through the flag that readMotionStatus reads, so wait for the action
+%   to start (up to 1.5 s) and then to finish (up to 10 s).
+    ok = false;
+    try
+        actuateGripper(ur, 'release');
+    catch
+        return
+    end
+    t0 = tic;
+    while toc(t0) < 1.5 && ~ok
+        pause(0.05); ok = server_busy(ur);
+    end
+    t0 = tic;
+    while toc(t0) < 10 && server_busy(ur)
+        pause(0.05);
+    end
+    pause(0.3);
+end
+
+function busy = server_busy(ur)
+%SERVER_BUSY  True while the server script is executing a command.
+    try
+        [~, state] = readMotionStatus(ur);
+        busy = strcmpi(state, 'Executing');
+    catch
+        busy = false;
+    end
 end
 
 % -------------------------------------------------------------------------

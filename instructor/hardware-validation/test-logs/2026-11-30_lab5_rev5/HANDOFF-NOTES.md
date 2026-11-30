@@ -6,7 +6,7 @@ seven manual changes listed). Rev5 is on Box; Rev4 is in `archive/` there and in
 ## Build
 `build_lab5_rev5.py <../2026-11-30_lab5_rev4/Lab5_Rev3_as_edited_by_DQ.docx> figures <out.docx>`
 (needs `dx.py`, here). It is the Rev4 builder with the changed paragraphs replaced
-(`make_build_script.py` is the patch that produced it, kept as the list of what changed).
+(compare it with the Rev4 builder to see what changed).
 Still built on Dr. Quintero's edited Rev3. Full text: `rev5_text.txt`. The build asserts that
 the words "jog" and "tape mark" and em dashes do not occur. Checked: 7 tables, 7 pictures,
 all XML parses, python-docx opens it. NOT opened in Word.
@@ -29,9 +29,9 @@ all XML parses, python-docx opens it. NOT opened in Word.
    residuals. Expected RMS about 0.5 mm (pictures only), below 2 mm (URSim).
 5. Troubleshooting: "'urRTDEClient' object is not able to connect with server" = another
    MATLAB session holds the connection; `clear ur` there.
-6. Timings: a move is about 20 s at 25 percent, 10 s at 50, 6 s at 100; a pick about 2 min
-   at 25 percent, a little over 1 min at 50 (estimated from 10 s per move, not timed), about
-   35 s at 100.
+6. Speed: the slider stays at 25 percent for the whole lab (Ryan, 2026-11-30 night). The
+   only timing left in the manual is "about 20 seconds per arm move, about 2 minutes per
+   pick" at 25 percent. The option to go to 50 percent is gone; script messages match.
 7. Figure 3a is the 2026-11-30 picture (`s1_imaging_pose_view.png`, base at the top left,
    white sheet) with the calibrated area drawn at its real pixels
    (`make_lab5_figures_rev5.py`). Panels b and c are unchanged schematics; the caption says
@@ -39,10 +39,27 @@ all XML parses, python-docx opens it. NOT opened in Word.
 Also: Task 1 step 2 gives the real `webcamlist` name and says to unplug a second RealSense
 (the scripts open the first RGB name); "careful touches by hand typically give 2 to 4 mm".
 
-## Code
-Prompt and comment wording only, to match the manual: "jog" replaced in
-`UR_CalibrateCamera.m` (ten strings) and `UR_GoTo.m` (one comment). No logic touched.
-NOT linted (no MATLAB on the Mac): run `checkcode` on both at the next PC session.
+## Code (none of it linted or run: no MATLAB on the Mac)
+- Wording only: "jog" replaced in the prompts of `UR_CalibrateCamera.m` and a comment of
+  `UR_GoTo.m`; prompts say "mark", "clear of the pick area", "25%".
+- NEW LOGIC (Ryan: students should not open the gripper from the URCap screen):
+  `UR_CalibrateCamera` opens the gripper right after connecting, through new local functions
+  `open_gripper` / `server_busy` (same wait as waitForGripper in the pick script; the server
+  script's release activates the gripper first). It never stops the script: if the server
+  does not report the action, it prints a hint to press Play and goes on. Manual Task 4
+  steps 1 and 3 changed to match. The pick script already opened the gripper after "yes".
+- README: Lab 5 lines now describe the USB Webcams package, not the RealSense wrapper.
+
+## Review pass (independent reader, manual against all twelve .m files)
+No blocker. Fixed: Ctrl+C before restarting the calibration, joint 6 wording at placements
+2 to 5 (the go to Ready resets joint 6), "as in Task 2, step 1", line counts, offline pick
+area is 35 to 49 cm, URSim: Enter at the picture prompt. Left as is: the HSV definitions
+in the objectives (Dr. Quintero's own bullets).
+TO TEST ON THE ROBOT, hand on the e-stop: `UR_GoTo ready`, `go` with the server program
+STOPPED ("did not arrive"), then press Play. The robot must not start moving to Ready. If
+it does, the stale command must be cleared before the manual's stop-then-Play steps are safe.
+Also test: `UR_CalibrateCamera` start opens a closed gripper; run it twice in a row (the
+server script may skip a repeated release, which only prints the hint).
 
 ## Still open (unchanged from the hardware notes)
 `UR_CalibrateCamera` typed-go prompts on the robot; block 6 failure cases; URSim (block 7,

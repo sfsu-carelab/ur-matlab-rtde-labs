@@ -31,15 +31,15 @@ until all waypoints are entered.
   [Robotics System Toolbox Support Package for Universal Robots UR Series Manipulators](https://www.mathworks.com/hardware-support/universal-robots.html)
 - Ethernet cable (direct connection, static IPs; Lab 2 walks through it)
 - Robotiq 2F-85 gripper (Labs 1, 4, 5; other grippers work with minor changes, see the code comments)
-- Lab 5 additionally: Intel RealSense D435if, Image Processing Toolbox, and a few colored blocks
+- Lab 5 additionally: Intel RealSense D435i on a USB 3 port, the MATLAB Support Package for USB Webcams, Image Processing Toolbox, and a few colored blocks
 
 ## Getting started
 
 1. Clone or download this repository.
 2. Print or distribute the Lab 1 manual and start there; the labs build on each other in order.
 3. Lab 2 connects the PC to the robot; every later lab assumes that setup.
-4. For Lab 5, complete `resources/camera-setup/RealSense Set Up With MATLAB.docx` first.
-   Run `test_vision_offline` in MATLAB (no robot or camera needed) to confirm the vision
+4. For Lab 5, install the MATLAB Support Package for USB Webcams (Part 1 of the Lab 5 manual
+   shows how). Run `test_vision_offline` in MATLAB (no robot or camera needed) to confirm the vision
    toolchain before class.
 
 ## Repository map
@@ -61,8 +61,9 @@ resources/
   in this public repository. Instructors can contact the author for the answer key.
 - The assessment instruments were designed for course-improvement data collection. If you
   collect data for research, obtain your institution's IRB approval first.
-- Lab 5's camera capture follows the Intel RealSense MATLAB wrapper; run it once on your
-  lab PC with the camera attached before class.
+- Lab 5 reads the RealSense color sensor as an ordinary USB camera (MATLAB Support Package
+  for USB Webcams); the Intel RealSense SDK is not needed. Run `capture_realsense` once on
+  your lab PC with the camera attached before class.
 
 ## License
 

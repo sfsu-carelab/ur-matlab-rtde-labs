@@ -47,6 +47,6 @@ function UR_GoTo(name)
         fprintf('  Arrived at %s.\n\n', label);
     else
         fprintf(['  The robot did not arrive. Check that the server program is playing (Green),\n' ...
-                 '  that no protective stop is active and that the speed slider is at 10%% or more.\n\n']);
+                 '  that no protective stop is active and that the speed slider is at 25%%.\n\n']);
     end
 end

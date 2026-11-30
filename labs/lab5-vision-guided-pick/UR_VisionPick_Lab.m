@@ -118,7 +118,7 @@ function UR_VisionPick_Lab()
     pre_pose  = pick_pose;      pre_pose(6)   = pre_pose(6) + approach_dz;
 
     fprintf('\n  WARNING: the robot will move to the DETECTED position.\n');
-    fprintf('  Set the pendant speed slider to 25%% for the first run and leave it alone.\n');
+    fprintf('  Keep the pendant speed slider at 25%% and leave it alone while the robot moves.\n');
     fprintf('  Clear the workspace and keep the e-stop within reach.\n\n');
     if ~strcmpi(input('  Type "yes" to run the vision-guided pick: ', 's'), 'yes')
         fprintf('  Aborted. Robot will not move.\n');
