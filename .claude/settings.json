@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(git push origin main)",
+      "PowerShell(git checkout -- labs/*)",
+      "Bash(git push origin main)",
+      "Bash(git checkout -- labs/*)"
+    ]
+  }
+}
