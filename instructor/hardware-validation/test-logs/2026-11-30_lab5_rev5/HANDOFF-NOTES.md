@@ -86,3 +86,10 @@ server script may skip a repeated release, which only prints the hint).
 Appendix A's URSim rows are still unverified); a student-style calibration with hand
 touches; Rev5 opened in Word. README lines 34, 41 and 64 still describe the old RealSense
 wrapper setup for Lab 5 (not touched: outside this task).
+
+## 2026-12-01: Dr. Quintero edited Rev5 on Box (2026-11-30 22:58)
+Wording and layout only (camera bullet "D435i or D435if", "USB 3.0", sub-bullets, the
+"Freedrive and running" paragraph split into list items, labels on Task 2 steps 1 and 2),
+plus blank lines in `lab5_settings.m`. His file is now the Rev5 in the clone (tracked
+unsuffixed copy and ignored `_Rev5`). `build_lab5_rev5.py` no longer reproduces the manual:
+build the next revision by editing HIS Rev5 docx, as Rev4 was built on his Rev3.

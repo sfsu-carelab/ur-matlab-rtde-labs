@@ -20,11 +20,13 @@ function s = lab5_settings()
     s.robotIP   = "192.168.1.10";      % TODO: the IP address of your robot
     s.cobotName = 'universalUR3e';     % 'universalUR5e', 'universalUR10e', ... on another model
 
+    
     %% ====================================================================
     %  OFFLINE OPTION (Appendix A of the manual). Leave both true at the robot.
     %  ====================================================================
     s.useCamera = true;    % false = use the saved pictures in the folder offline_pictures
     s.useRobot  = true;    % false = no robot and no URSim: nothing connects and nothing moves
+
 
     %% ====================================================================
     %  TASK 2 - READY POSITION AND IMAGING POSE (joint angles, degrees)
@@ -35,6 +37,7 @@ function s = lab5_settings()
     s.ready_pose   = nan(1,6);     % TODO: [J1 J2 J3 J4 J5 J6] in degrees (Table 2, row 1)
     s.imaging_pose = nan(1,6);     % TODO: [J1 J2 J3 J4 J5 J6] in degrees (Table 2, row 2)
 
+
     %% ====================================================================
     %  TASK 3 - COLOR THRESHOLDS (HSV, each number from 0 to 1)
     %  ====================================================================
@@ -44,6 +47,7 @@ function s = lab5_settings()
     s.hsvLow    = [0.25 0.35 0.25];    % TODO: lower limits [h s v] (Table 3)
     s.hsvHigh   = [0.45 1.00 1.00];    % TODO: upper limits [h s v] (Table 3)
     s.minAreaPx = 200;                 % blobs smaller than this many pixels are ignored
+
 
     %% ====================================================================
     %  TASK 4 - PIXEL-TO-BASE CALIBRATION (Table 4)
@@ -63,6 +67,7 @@ function s = lab5_settings()
              nan nan ;               % placement 4
              nan nan ];              % placement 5
 
+    
     %% ====================================================================
     %  TASK 5 - REFERENCE PICK POSE AND PLACE WAYPOINT
     %  ====================================================================
