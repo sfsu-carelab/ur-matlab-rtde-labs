@@ -119,3 +119,10 @@ build the next revision by editing HIS Rev5 docx, as Rev4 was built on his Rev3.
   (its RGB stream captured on PC 17 on 2026-11-30); a non-RealSense webcam needs a one-line
   change in `capture_realsense.m`, which looks for "RealSense" in the name; a wrist camera
   does not fit this lab (the calibration needs a camera that does not move).
+- Any webcam (Ryan, after Dr. Quintero's question): `capture_realsense(cameraName)` now takes
+  an optional name and picks the camera whose `webcamlist` name contains it (default
+  'RealSense', RGB stream preferred, so the lab is unchanged). New setting
+  `s.cameraName = 'RealSense'` in `lab5_settings.m`; `lab5_picture` passes it on. For another
+  webcam set it to part of that camera's name. NOT linted or run; `checkcode` and one
+  `capture_realsense` call on a lab PC before class. Not mentioned in the manual. The Lab 6
+  folder has its own, unchanged copy of `capture_realsense.m`.

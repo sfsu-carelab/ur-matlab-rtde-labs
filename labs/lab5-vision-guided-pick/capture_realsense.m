@@ -1,7 +1,10 @@
-function img = capture_realsense()
+function img = capture_realsense(cameraName)
 %CAPTURE_REALSENSE  Grab one RGB frame from the Intel RealSense camera.
 %
-%   img = capture_realsense()  ->  H x W x 3 uint8 RGB image
+%   img = capture_realsense()             ->  H x W x 3 uint8 RGB image
+%   img = capture_realsense(cameraName)   uses the camera whose name in webcamlist
+%                                         contains cameraName (default 'RealSense'),
+%                                         for example 'Logitech' for another webcam
 %
 %   Uses the "MATLAB Support Package for USB Webcams" (Add-Ons > Get
 %   Hardware Support Packages; installs to your user folder, no admin
@@ -23,14 +26,15 @@ function img = capture_realsense()
              '"MATLAB Support Package for USB Webcams" (Lab 5, Part 1).']);
     end
 
+    if nargin < 1, cameraName = 'RealSense'; end
     names = webcamlist;
-    k = find(contains(names, 'RealSense', 'IgnoreCase', true) & ...
-             contains(names, 'RGB',       'IgnoreCase', true), 1);
-    if isempty(k), k = find(contains(names, 'RealSense', 'IgnoreCase', true), 1); end
+    hit = contains(names, cameraName, 'IgnoreCase', true);
+    k = find(hit & contains(names, 'RGB', 'IgnoreCase', true), 1);      % a RealSense lists RGB and Depth
+    if isempty(k), k = find(hit, 1); end
     if isempty(k)
         error('capture_realsense:noCamera', ...
-            ['No RealSense camera found. Check the USB cable, then run webcamlist. ' ...
-             'It returned: %s'], strjoin(names, ', '));
+            ['No camera with "%s" in its name found. Check the USB cable, then run webcamlist. ' ...
+             'It returned: %s'], char(cameraName), strjoin(names, ', '));
     end
 
     cam = webcam(names{k});
