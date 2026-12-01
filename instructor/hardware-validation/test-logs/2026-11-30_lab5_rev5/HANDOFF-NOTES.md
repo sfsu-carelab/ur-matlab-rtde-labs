@@ -106,8 +106,8 @@ build the next revision by editing HIS Rev5 docx, as Rev4 was built on his Rev3.
 - `UR_GoTo('ready')` function syntax everywhere in the manual (8 places) and in the help and
   error text of `UR_GoTo.m` (the error string is now double-quoted; NOT linted). The command
   form `UR_GoTo ready` still works.
-- Part 6: new paragraph "Using this in your own project" (any webcam, any machine that
-  reports its tool position; the three vision functions are robot-independent).
+- A Part 6 paragraph "Using this in your own project" was written and removed again (Ryan:
+  not needed). The five-spots paragraph was cut to five sentences.
 - RULE from Ryan (2026-12-01): the manual holds only what students need. No development
   history ("not tested in this lab", numbers from our test setup) and no equipment the lab
   does not use. Removed accordingly: the "not been tested" clause on USB-A, the
