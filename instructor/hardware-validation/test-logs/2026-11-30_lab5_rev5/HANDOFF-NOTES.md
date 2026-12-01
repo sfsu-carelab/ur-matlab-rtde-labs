@@ -93,3 +93,29 @@ Wording and layout only (camera bullet "D435i or D435if", "USB 3.0", sub-bullets
 plus blank lines in `lab5_settings.m`. His file is now the Rev5 in the clone (tracked
 unsuffixed copy and ignored `_Rev5`). `build_lab5_rev5.py` no longer reproduces the manual:
 build the next revision by editing HIS Rev5 docx, as Rev4 was built on his Rev3.
+
+## 2026-12-01 (Mac): edits in Dr. Quintero's Rev5, his feedback of 2026-11-30 night
+`edit_rev5_after_DQ.py <Lab5_Rev5_as_edited_by_DQ.docx> figures <out.docx>` edits HIS file
+(copy here, gitignored). Still named Rev5. `rev5_text.txt` is the current text.
+- His two odd spots: "Potential alternatives:" is now "Two notes on the connection:" with
+  the USB 2.0 line as a plain warning; "Image Pose:" is "Imaging Pose:".
+- New paragraph "Why five spots, and not two?" in Part 4 (6 unknowns, 2 equations per spot,
+  3 is the minimum with zero residuals, extra spots average errors and give a check).
+- Figure 3a: the example pick area is drawn wider so that the block lies inside it; caption
+  says so.
+- `UR_GoTo('ready')` function syntax everywhere in the manual (8 places) and in the help and
+  error text of `UR_GoTo.m` (the error string is now double-quoted; NOT linted). The command
+  form `UR_GoTo ready` still works.
+- Part 6: new paragraph "Using this in your own project" (any webcam, any machine that
+  reports its tool position; the three vision functions are robot-independent).
+- RULE from Ryan (2026-12-01): the manual holds only what students need. No development
+  history ("not tested in this lab", numbers from our test setup) and no equipment the lab
+  does not use. Removed accordingly: the "not been tested" clause on USB-A, the
+  second-RealSense sentence in Task 1 step 2, the measured scales in the new paragraph.
+  INSTRUCTOR NOTE instead: a station with two RealSense cameras plugged in (PC 17 has the
+  Lab 6 wrist camera) must have the second one unplugged; `capture_realsense` opens the
+  first RGB name in `webcamlist`.
+- Answers given to Dr. Quintero's two questions (not in the manual): D435if works unchanged
+  (its RGB stream captured on PC 17 on 2026-11-30); a non-RealSense webcam needs a one-line
+  change in `capture_realsense.m`, which looks for "RealSense" in the name; a wrist camera
+  does not fit this lab (the calibration needs a camera that does not move).

@@ -32,7 +32,7 @@ def note(ax, text, xy, xytext, color='w', **k):
 # ------------------------------------------------------------------ camera view (Part 1)
 PICK = (480, 215, 200, 150)            # u0, v0, width, height in pixels (about 20 cm x 15 cm at 1 mm per pixel)
 
-PICK5 = (375, 201, 162, 203)           # Rev5 panel (a): corners at the 2026-11-30 calibration spots
+PICK5 = (375, 201, 255, 203)           # Rev5 panel (a): example area, widened 2026-12-01 so that the block lies inside it
 
 def pick_area(ax, u0, v0, w, h, fs=11, r=13, ec=YEL):
     ax.add_patch(Rectangle((u0, v0), w, h, fc='none', ec=ec, lw=2.2, ls='--', zorder=5))
@@ -50,11 +50,11 @@ def fig_camera_view():
     a.imshow(img[y0:y1, x0:x1], extent=[x0, x1, y1, y0]); a.set_xticks([]); a.set_yticks([])
     a.set_title('(a) A real camera picture', fontsize=13, pad=5)
     K = (0.1, 0.1, 0.1)
-    pick_area(a, *PICK5, ec=ORANGE)                # the area calibrated on 2026-11-30 (spots at these pixels)
+    pick_area(a, *PICK5, ec=ORANGE)
     a.text(PICK5[0] + PICK5[2] / 2, PICK5[1] + PICK5[3] + 20, 'pick area with marks 1 to 5\n(drawn in for this example)',
            color=ORANGE, fontsize=11.5, ha='center', va='top', fontweight='bold')
     note(a, 'robot base', (95, 150), (430, 60), color=K, ha='center', va='center')
-    note(a, 'block', (575, 372), (700, 420), color=K, ha='left', va='center')
+    note(a, 'block, inside\nthe pick area', (575, 372), (690, 470), color=K, ha='left', va='center')
     a.text(650, 80, 'white sheet taped\nto the table', color=K, fontsize=12, ha='left', va='center')
     a.text(150, 650, 'table', color='w', fontsize=12, ha='center')
     # schematics: the whole picture, seen as the camera sees it

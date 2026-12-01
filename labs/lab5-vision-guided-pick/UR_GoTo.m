@@ -1,9 +1,9 @@
 function UR_GoTo(name)
 %UR_GOTO  Send the robot to one of your stored Lab 5 poses with one joint move.
 %
-%   UR_GoTo ready      moves to s.ready_pose   (tool straight down)
-%   UR_GoTo imaging    moves to s.imaging_pose (arm clear of the pick area)
-%   UR_GoTo place      moves to s.place_pos    (drop-off waypoint)
+%   UR_GoTo('ready')      moves to s.ready_pose   (tool straight down)
+%   UR_GoTo('imaging')    moves to s.imaging_pose (arm clear of the pick area)
+%   UR_GoTo('place')      moves to s.place_pos    (drop-off waypoint)
 %
 %   INPUT:  name - 'ready', 'imaging' or 'place'
 %   OUTPUT: none
@@ -15,7 +15,7 @@ function UR_GoTo(name)
 %   type go.
 
     if nargin < 1
-        error('UR_GoTo:noName', 'Say where to go: UR_GoTo ready, UR_GoTo imaging or UR_GoTo place.');
+        error('UR_GoTo:noName', "Say where to go: UR_GoTo('ready'), UR_GoTo('imaging') or UR_GoTo('place').");
     end
     s = lab5_settings();
     switch lower(char(name))
