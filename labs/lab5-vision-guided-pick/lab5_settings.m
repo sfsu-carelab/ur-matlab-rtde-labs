@@ -19,7 +19,6 @@ function s = lab5_settings()
     %  ====================================================================
     s.robotIP   = "192.168.1.10";      % TODO: the IP address of your robot
     s.cobotName = 'universalUR3e';     % 'universalUR5e', 'universalUR10e', ... on another model
-    s.cameraName = 'RealSense';        % part of the camera's name as webcamlist shows it
 
     
     %% ====================================================================

@@ -15,7 +15,7 @@ function UR_GoTo(name)
 %   type go.
 
     if nargin < 1
-        error('UR_GoTo:noName', "Say where to go: UR_GoTo('ready'), UR_GoTo('imaging') or UR_GoTo('place').");
+        error('UR_GoTo:noName', 'Say where to go: UR_GoTo ready, UR_GoTo imaging or UR_GoTo place.');
     end
     s = lab5_settings();
     switch lower(char(name))

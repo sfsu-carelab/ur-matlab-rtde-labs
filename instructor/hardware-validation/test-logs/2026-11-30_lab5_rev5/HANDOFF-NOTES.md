@@ -126,3 +126,12 @@ build the next revision by editing HIS Rev5 docx, as Rev4 was built on his Rev3.
   webcam set it to part of that camera's name. NOT linted or run; `checkcode` and one
   `capture_realsense` call on a lab PC before class. Not mentioned in the manual. The Lab 6
   folder has its own, unchanged copy of `capture_realsense.m`.
+
+## 2026-12-01, before the lab: untested code taken back out (Ryan could not test before class)
+REVERTED to the code that ran on PC 17 on 2026-11-30 (commit 80559e2): the camera-by-name
+change (`capture_realsense.m`, `lab5_picture.m`, the `s.cameraName` line) and the
+double-quoted error string in `UR_GoTo.m`. The executable Lab 5 code is now identical to
+80559e2; the only differences are help comments in `UR_GoTo.m` (function syntax) and Dr.
+Quintero's blank lines in `lab5_settings.m`. TO PUT BACK AFTER THE LAB, with a `checkcode`
+and one live `capture_realsense` call: the camera-by-name change is commit 9bd4575
+(`git show 9bd4575`). Until then a non-RealSense webcam is NOT supported.
