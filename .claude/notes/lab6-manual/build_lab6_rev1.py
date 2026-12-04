@@ -195,7 +195,7 @@ add(P(f'You now record {N_DEMOS} demonstrations with the keyboard, in two runs o
 add(figure('fig3_demo.png', 'Side view of one demonstration. The gripper moves from the start to a point above the block, down to the grasp height, closes, moves up, moves above the square, moves down, opens and moves up. Dots mark the steps and squares mark the points at which a picture is saved.', 5.6))
 add(caption('Figure 4', 'One demonstration, seen from the side. The numbers give the order of the motions. Every dot is one step of 2 cm, made with one key press. A picture is saved every second step, together with the four steps that follow it.'))
 add(P('The policy can only be as good as your demonstrations. Follow these rules in every episode:'))
-add(bullet('Take the same route every time: above the block, down, close, up, above the square, down, open, up.'))
+add(bullet('Take a similar route every time: move above the block, down, close, up, move above the square, down, open, up, end.'))
 add(bullet('Avoid steps that cancel each other, such as one step forward and one step back.'))
 add(bullet('A small error that you correct is welcome. If you stop beside the block and move over it before you descend, keep the episode: it shows the policy how to return from an error. A policy that has only seen perfect motions has no example to follow once it is slightly off the path, and its errors then grow from picture to picture.'))
 add(bullet('Keep hands, sleeves and shadows out of the camera picture while you drive. Everything that the camera sees becomes part of the training data.'))
