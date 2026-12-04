@@ -24,8 +24,9 @@ MATLAB desktop; the manuals are the `.docx` files in each lab folder.
 The repository holds only three things (reorganised 2026-12-04, Ryan's decision):
 - `labs/lab1-teach-pendant-and-safety/` ... `labs/lab6-vla-fine-tuning/`: each lab is
   self-contained: the manual, the student files, and whatever accompanies them (Lab 5:
-  `camera-setup/`, `offline_pictures/`). Labs 3 and 4 have an `instructor/` folder with
-  `build_pfile.m`; the p-file sources, answer key and solutions next to it are gitignored.
+  `camera-setup/`, `offline_pictures/`). Labs 3 and 4 have an `instructor/` folder on our
+  machines and in Box only (`build_pfile.m`, the p-file sources, answer key, solutions): all
+  of it is gitignored, so the public repository has no instructor folders (Ryan, 2026-12-04).
 - `feedback-forms/`: `paper-forms/` and `qualtrics/` (per-lab questionnaires and the
   end-of-series survey).
 - `.claude/`: this file, `settings.json`, and `.claude/notes/`, which holds ONLY what is needed
@@ -36,7 +37,7 @@ The repository holds only three things (reorganised 2026-12-04, Ryan's decision)
 Some material lives in the working tree on the lab PC and in Box but is gitignored, so it
 never reaches the public mirror: every `archive/` folder, `*_Rev<n>.docx` and `.pdf` manual
 revisions, the Lab 3 answer key `UR_FK_Lab_KEY.m`, `test_all_models.m`, `run_self_tests.m`,
-the Lab 4 `check_waypoints.m` and its test, the instructor solutions docx, any `QArm*/`
+the Lab 4 `check_waypoints.m` and its test, both `build_pfile.m`, the instructor solutions docx, any `QArm*/`
 folder, `gemini_api_key.txt` and `calibration_results.txt`. Ignored files do not travel
 through git. Never force-add them.
 

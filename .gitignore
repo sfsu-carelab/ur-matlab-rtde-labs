@@ -15,6 +15,7 @@ archive/
 **/instructor/check_waypoints.m
 **/instructor/test_check_waypoints.m
 **/instructor/make_lab4_figure1.m
+**/instructor/build_pfile.m
 **/instructor/*Solutions*
 QArm*/
 calibration_results.txt
