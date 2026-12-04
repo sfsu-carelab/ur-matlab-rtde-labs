@@ -81,8 +81,8 @@ Notes that stay with Lab 6 (all in `.claude/notes/`):
   style donor (command at the end of `lab6-handoff-notes.md`); `make_lab6_figures.py` and
   `figures/` are its figures.
 
-Open items that are Ryan's to decide: a paper feedback form for Lab 6 (only the Qualtrics
-version exists); after the hardware session, the measured times and real success rates go
+Open items: the accessible Qualtrics variant of the Lab 6 feedback form does not exist yet
+(the paper form and the standard Qualtrics file do); after the hardware session, the measured times and real success rates go
 into the manual.
 
 ## PC checklist, before a hardware session
