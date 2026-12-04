@@ -65,14 +65,20 @@ pose for the 11-19 start joints matches the RTDE reading to the millimeter: 0.35
 | Demonstrations | Success | Val. position error | Val. gripper |
 |---|---|---|---|
 | pretrained | 0 of 5 | | |
+| 5 | 8 of 10 | 7.3 mm | 94 % |
 | 10 | 13 of 20 | 1.7 mm | 100 % |
 | 20 | 18 of 20 | 2.5 mm | 99 % |
 | 40 | 16 of 20 | 1.7 mm | 99 % |
 
 (An earlier 40-demo set gave 17 of 20; 16 to 18 is the noise band.) Every failure is the same:
 the gripper hovers or closes beside the block and never picks. Note that the validation error
-does not rank the heads; that is what Assessment Question 2 is about. A 5-demo head for Task 7
-was started at the end of the session; if `sim_results/fv_run_5.log` exists it has the result.
+does not rank the heads; that is what Assessment Question 2 is about. The 5-demo head
+scored 8 of 10 (on those same ten spots the 10-demo head scored 7 and the 20-demo head 9), so
+IN SIMULATION THE NUMBER OF DEMONSTRATIONS BARELY MATTERS BETWEEN 5 AND 40: the differences
+are inside the trial-to-trial noise. Task 7 of the manual (head_5 against head_20) may
+therefore show no clear difference. The manual does not promise one, but if the robot shows
+the same, consider changing Task 7 to a comparison that does separate (pretrained against
+fine-tuned on the same spots, or a block outside the pick area).
 Times on the Mac: transformer 0.4 s per picture copy (about 25 s per episode), head training
 85 s. PC 17 ran Octo at 0.2 s per step on 11-19, so expect about half.
 `sim_results/lab6_sim_finetuned_picks.gif` shows eight simulated picks.
