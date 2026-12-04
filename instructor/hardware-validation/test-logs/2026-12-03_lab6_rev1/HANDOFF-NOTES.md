@@ -1,0 +1,113 @@
+# Lab 6 rebuilt as fine-tuning of Octo: Mac session, 2026-12-03
+
+Ryan's brief: Lab 6 hands the students the VLA of 2026-11-19 (Octo) and has them fine-tune it
+for one task, picking and placing a colored block; same standard as Lab 5, with an Appendix A
+that lets them do the lab offline or in simulation. He tests end to end on the robot on
+2026-12-04. `HARDWARE-CHECKLIST.md` in this folder is that test.
+
+READ THIS FIRST: the Mac has no MATLAB. Every `.m` file in the Lab 6 folder is unlinted and
+has never run. The Python side (policy, fine-tuning, simulated station) ran end to end on the
+Mac, driven by `sim_lab.py` (in this folder), which is a line-by-line Python mirror of
+`UR_RecordDemos` and `UR_RunPolicy`. Nothing has been on the robot. The manual was written
+before the code ran on hardware, against the working order in CLAUDE.md, because Ryan asked
+for the lab to be ready for the hardware day; its times and expectations are estimates.
+
+## 1. The design, and why
+- Zero-shot Octo on 2026-11-19 reached the cube and drifted; fine-tuning was the identified fix.
+- Full fine-tuning of 93 M weights is hours on a lab CPU. Instead ONLY the action head is
+  trained (diffusion head, 1.8 M weights). The transformer is frozen, so each recorded picture
+  goes through it once and the 768-number readout is cached in the episode folder
+  (`readout_cache.npz`). Training the head on cached readouts: 3000 steps in about 85 s on the
+  Mac. Each picture is embedded 4 times (as recorded plus 3 crops/brightness copies).
+- Demonstrations come from a scripted teacher, not teleoperation: the robot puts the block at
+  a random spot of the pick area itself (so the position is known), then picks and places it
+  into a fixed square while pictures and the teacher's next four steps are saved. MATLAB stays
+  in the loop for everything; Python only serves the policy and trains.
+- One picture per two executed steps (`s.exec_steps = 2`), four-step labels, 2 cm steps.
+- Half of the motions at hover height or above end up to 12 mm beside the teacher's line
+  (`s.noise`), and the teacher replans. Without this the policy closed about 2 cm beside the
+  block (14/20 in simulation); with it 17 to 18/20.
+- Teacher and policy steps go through the same `lab6_execute` (Z held inside the box, a step
+  that leaves the box in X or Y ends the run, blended `followJointWaypoints`).
+- Safety scaffolding kept: nan placeholders in `lab6_settings.m`, `lab6_check_settings`, typed
+  yes before any motion, step clamp `s.max_step`, the box, q to stop.
+
+## 2. Files
+Lab folder `labs/lab6-language-directed-pick` (all new): `lab6_settings.m`, `Lab6Rig.m`
+(robot + camera, or the simulator, behind one interface; motion code ported from the 11-19
+prototype), `UR_RunPolicy.m`, `UR_RecordDemos.m`, `UR_FineTune.m`, `UR_Where.m`, `lab6_view.m`,
+`test_lab6_offline.m`, `lab6_setup_python.m`, `lab6_teacher.m`, `lab6_goals.m`,
+`lab6_execute.m`, `lab6_box.m`, `lab6_check_settings.m`, `lab6_load_policy.m`,
+`lab6_python.m`, `lab6_policy.py`, `lab6_finetune.py`, `lab6_sim.py`, the server script, and
+the manual. `demos*/`, `heads/`, `runs/` and `readout_cache.npz` are gitignored.
+
+The Gemini-era files were `git mv`'d to `../2026-11-16_lab6_vla/gemini_lab6_code/`.
+`UR_HardwareSmokeTest.m` and the RUNBOOK still name them. NOT fixed (ask Ryan first).
+
+Server script: the Lab 6 folder has a copy of the Lab 5 script with ONE added line,
+`resetTrajectoryParameters()` before `while executingCurrentTask:` (line 306), the pending fix
+for "'wayPointTimes' is not initialized" (11-19 notes, section 21). UNVERIFIED: it has not
+been compiled on the pendant. The manual's "Before You Start" tells students to load it.
+
+This folder: `build_lab6_rev1.py` + `dx.py` (manual; the Lab 5 Rev5 docx is only the donor of
+styles), `make_lab6_figures.py` + `figures/`, `sim_lab.py`, `sim_results/`.
+
+## 3. Simulated station (Appendix A)
+`lab6_sim.py`: MuJoCo, kinematic. UR3e from primitive shapes with the URDF kinematics (flange
+pose for the 11-19 start joints matches the RTDE reading to the millimeter: 0.3563, -0.1030,
+0.1794), sliding-finger gripper, 4 cm block with a geometric grasp rule, shoulder camera
+1280 x 720. `s.useSim = true` routes every script to it; station values are then fixed in
+`lab6_settings.m`. Needs `pip install mujoco` in the vla-octo Python (PC 17 does not have it yet).
+
+## 4. Simulation results (Mac, final code, seed 200, 20 trials, 4 samples averaged)
+40 demonstrations recorded by the scripted teacher (40/40 placed), heads trained on the first N:
+
+| Demonstrations | Success | Val. position error | Val. gripper |
+|---|---|---|---|
+| pretrained | 0 of 5 | | |
+| 10 | 13 of 20 | 1.7 mm | 100 % |
+| 20 | 18 of 20 | 2.5 mm | 99 % |
+| 40 | 16 of 20 | 1.7 mm | 99 % |
+
+(An earlier 40-demo set gave 17 of 20; 16 to 18 is the noise band.) Every failure is the same:
+the gripper hovers or closes beside the block and never picks. Note that the validation error
+does not rank the heads; that is what Assessment Question 2 is about. A 5-demo head for Task 7
+was started at the end of the session; if `sim_results/fv_run_5.log` exists it has the result.
+Times on the Mac: transformer 0.4 s per picture copy (about 25 s per episode), head training
+85 s. PC 17 ran Octo at 0.2 s per step on 11-19, so expect about half.
+`sim_results/lab6_sim_finetuned_picks.gif` shows eight simulated picks.
+
+## 5. What the manual claims that hardware must confirm (edit after 12-04)
+- Task 4: "one episode takes two to three minutes at 25%". Pure estimate.
+- Task 5: "the whole run takes about ten minutes" for 20 episodes.
+- Task 3: "after that the policy answers in about one second"; "about 40 seconds" model load.
+- Task 2 sizes: pick area about 14 x 12 cm, square 8 cm, 10 cm apart, start 10 cm above the sheet.
+- That 20 real demonstrations give a useful success rate at all. Simulation pictures are
+  clean; the real camera is not. Fallbacks are in block 7 of the checklist.
+- Appendix A: "about 20 seconds" per simulated episode, and the expected simulated success rates.
+- The manual was NOT opened in Word (Word on the Mac did not answer AppleScript). Checked
+  with lxml and python-docx only: 142 paragraphs, 7 tables, 6 pictures, all parts parse.
+
+## 6. Known risks in the MATLAB code
+- numpy conversions (`py.numpy.array(img)`, `double(out{'world_vector'})`) follow the 11-19
+  prototype but are retyped. `test_lab6_offline` exercises all of them.
+- MuJoCo offscreen rendering inside MATLAB's out-of-process Python on Windows: untested.
+- `UR_FineTune` builds a `system()` command; it runs from inside the lab folder with relative
+  names so the space in "2026 Thesis" should not matter.
+- `s.cameraName = 'RealSense'` takes the first RGB match; PC 17 has two RealSense cameras.
+- `lab6_setup_python` (standalone CPython 3.10.4, pinned packages from zip archives, weights
+  from MathWorks) has never run. All four download links answer 200.
+- `UR_RunPolicy` now asks for Enter before it opens a gripper that is still closed at the end.
+
+## 7. Not done
+- Paper feedback form (docx) for Lab 6. The Qualtrics import file exists
+  (`assessment/qualtrics/Qualtrics Import - Lab 6 Feedback.txt`, four objectives 1:1 with the manual).
+- Smoke test and RUNBOOK still describe the Gemini Lab 6.
+- The lab folder is still called `lab6-language-directed-pick` and the manual file
+  "Lab 6 - Language-Directed Pick and Place"; the title inside is "Fine-Tuning a
+  Vision-Language-Action Policy for Pick and Place". Rename if Ryan wants.
+
+## 8. Mac environment (not in git, not in Box)
+`~/vla-octo-mac`: `venv` (Python 3.10, PC 17's pins plus mujoco, matplotlib), `vlapy/octo-base`
+weights, `work/` with the scripts, `demos_final` (40 episodes) and the heads. About 2.4 GB of
+disk was free at the end; `~/vla-octo-mac/assets` (59 MB) is unused and can be deleted.

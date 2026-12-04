@@ -1,0 +1,103 @@
+# Lab 6 Rev1: hardware check, 2026-12-04
+
+Work through it in order. Blocks 1 to 3 need no robot motion. Budget about 3.5 hours.
+NOTHING in the Lab 6 folder has been through MATLAB: the Mac has no MATLAB. The Python side
+(policy, fine-tuning, simulated station) ran end to end on the Mac. Expect small MATLAB
+errors in block 2 and fix them there before touching the robot.
+
+## 0. Camera mount (do this first)
+- [ ] The camera has been bird's-eye for Lab 5 since 2026-11-30. Lab 6 needs it back
+      Bridge-style: robot's right shoulder, about 16 cm to -Y of the base, 34 cm above the
+      table, pitched about 42 degrees down, aimed about 34 cm in front of the base
+      (2026-11-19 notes, section 18; compare with `../2026-11-19_lab6_octo/primary_bridge2.png`).
+- [ ] UNPLUG the wrist camera (second RealSense on PC 17), or set `s.cameraName = '435i RGB'`
+      to whichever name `webcamlist` shows for the shoulder camera. `s.cameraName = 'RealSense'`
+      takes the first RGB match.
+- [ ] White sheet taped flat in front of the robot. One 4 cm block (red), marker, ruler.
+
+## 1. Files and Python (15 min)
+- [ ] `git pull` on PC 17. `labs/lab6-language-directed-pick` has 16 `.m` files, 3 `.py`
+      files and one `.script`. The Gemini files are gone from it (now under
+      `test-logs/2026-11-16_lab6_vla/gemini_lab6_code`).
+- [ ] The vla-octo Python lacks two packages the lab needs. In a terminal:
+      `C:\Users\924414657\vla-octo\win64\python\python.exe -m pip install mujoco pillow`
+      (pillow is probably there already). This is what `lab6_setup_python` would install;
+      do NOT run the full installer on PC 17 unless you want to test it (block 8).
+- [ ] Open the manual `Lab 6 - Language-Directed Pick and Place.docx` in Word and page
+      through it: 6 figures, 7 tables (1 to 6 and A1), every numbered list restarts at 1,
+      no stray formatting. It was never opened in Word (Word on the Mac did not answer).
+
+## 2. Code that has never run (30 min, no robot)
+- [ ] `checkcode` on every `.m` file in the folder. Fix what it finds.
+- [ ] `test_lab6_offline`: must end with ALL OFFLINE LAB 6 TESTS PASS. This is the big one:
+      it proves pyenv, the simulator's OpenGL rendering under Windows, the numpy conversions,
+      the teacher, the box and the policy call. If the simulator cannot draw (OpenGL error),
+      note the message; the robot path does not need the simulator.
+- [ ] Set `s.useSim = true`. `lab6_view`, `UR_Where`, `UR_RunPolicy('pretrained')` (Enter for
+      a random spot; q stops it), `UR_RecordDemos(3)`, `UR_FineTune('sim_test')`,
+      `UR_RunPolicy('sim_test')`. Three episodes will not pick reliably; the point is that
+      every script runs, the training prints its lines live and Figure 3 appears.
+      Note the times: one simulated episode, the readout pass per picture, the 3000 steps.
+- [ ] Windows quoting: `UR_FineTune` runs `system()` from inside the lab folder. The folder
+      path has a space ("2026 Thesis") but the command uses only relative names; the Python
+      path has none. If it fails, the printed command is the thing to look at.
+- [ ] Set `s.useSim = false`. Delete `demos`, `heads`, `runs`.
+
+## 3. Server script (10 min)
+- [ ] Load `labs/lab6-language-directed-pick/URServerScript_Robotiq2F_PolyScopeX.script` into
+      the Script Code node. It is the Lab 5 script plus `resetTrajectoryParameters()` before
+      `while executingCurrentTask:` (line 306). Press Play: it must compile and turn Green.
+      If it does not compile, go back to the Lab 5 script and remove the second bullet of
+      "Before You Start" from the manual.
+- [ ] If it compiles, test the trap it fixes: start `UR_RecordDemos(1)` later in block 5,
+      stop the PROGRAM on the pendant in the middle of a blended move, press Play again. Before
+      the fix this gave "'wayPointTimes' is not initialized to a value".
+
+## 4. Task 1 and Task 2 as a student (30 min)
+- [ ] `lab6_view`: camera opens, yellow square drawn.
+- [ ] Task 2 literally. Reference values from 2026-11-19, for comparison only:
+      start pose `[4.63 -109.08 -101.88 -59.64 89.74 184.59]` (flange 0.356, -0.103, 0.179),
+      `s.grasp_z` about 0.100 (open tips touch the table at 0.0849).
+- [ ] Check the wording of each step against what the pendant really shows (Move screen,
+      X/Y/Z buttons with the tool down). Is "joint 6 so that the camera sees both fingers
+      side by side" enough to find J6 = 184.59, or does the manual need a number?
+- [ ] Is a 14 x 12 cm pick area with the square 10 cm beside it inside the crop AND inside
+      the reach at the start pose height? Adjust the sizes in the manual if not.
+
+## 5. Task 3, pretrained (15 min, ROBOT MOVES)
+- [ ] `UR_RunPolicy('pretrained')` three times. Expect what 11-19 showed: it approaches the
+      block and drifts, no grasp. Check: typed yes, start pose move, picture window, printed
+      steps, q stops, box stop message, return to start, the closed-gripper prompt at the end.
+- [ ] Note seconds per picture (manual says "about one second" after the first two).
+
+## 6. Task 4, recording (60 min, ROBOT MOVES ON ITS OWN)
+- [ ] `UR_RecordDemos(2)` first. Watch: block carried from the square to the pick area,
+      return to a jittered start, pick, place. TIME ONE EPISODE: the manual says two to three
+      minutes at 25 percent, and the whole lab plan depends on it. If it is over 4 minutes,
+      options: raise `chunkVelocity` in `Lab6Rig.m` (0.3 rad/s now), or cut the manual to 10
+      demonstrations.
+- [ ] Does the block stay square to the gripper over many pick/place cycles, or does it creep?
+      (The teacher does not look; a block that creeps 1 cm is eventually missed.)
+- [ ] Does the deliberate sideways error (up to 12 mm) ever hit anything? It only acts at
+      hover height or above.
+- [ ] Then `UR_RecordDemos(10)` twice more, to 20 good episodes. Delete failed ones.
+
+## 7. Tasks 5 to 7 (45 min)
+- [ ] `UR_FineTune('head_20')`: note the time of each part and the final values.
+      Simulation gave a position error of about 2 mm and gripper agreement above 95 percent.
+- [ ] `UR_RunPolicy('head_20')` ten trials, Table 5. THIS IS THE RESULT THAT DECIDES THE LAB.
+      Simulation: see HANDOFF-NOTES.md for the success rates by number of demonstrations.
+      The real camera adds lighting and noise, so expect less than in simulation.
+- [ ] `UR_FineTune('head_5', 5)` and five trials (Task 7).
+- [ ] If head_20 is poor: record 20 more, fine-tune `head_40`, try `s.n_samples = 8`,
+      try 6000 training steps (`UR_FineTune('head_long', 0, 6000)`).
+
+## 8. Optional
+- [ ] `lab6_setup_python` on a PC or account that has no `vla-octo` folder (15 min, 3 GB). It
+      installs from zip archives, so it needs no git. Never run so far.
+- [ ] Appendix A on a Mac with MATLAB: the installer has `maca64` and `maci64` cases, untested.
+
+## 9. Before you leave
+- [ ] Fill the measured times and the real success rates into the manual (they are marked
+      in HANDOFF-NOTES.md), commit, push.
+- [ ] Decide whether the camera stays Bridge-style or goes back to bird's-eye for Lab 5.
