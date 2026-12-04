@@ -48,7 +48,7 @@ anything on Windows. Block 2 repeats the simulated run on PC 17 for that reason.
       `while executingCurrentTask:` (line 306). Press Play: it must compile and turn Green.
       If it does not compile, go back to the Lab 5 script and remove the second bullet of
       "Before You Start" from the manual.
-- [ ] If it compiles, test the trap it fixes: start `UR_RecordDemos(1)` later in block 5,
+- [ ] If it compiles, test the trap it fixes: start `UR_RunPolicy` later in block 5,
       stop the PROGRAM on the pendant in the middle of a blended move, press Play again. Before
       the fix this gave "'wayPointTimes' is not initialized to a value".
 
@@ -77,7 +77,7 @@ anything on Windows. Block 2 repeats the simulated run on PC 17 for that reason.
       single move for max(0.5 s, distance / 4 cm/s), 1.5 s at most (changed 12-04, UNTESTED on
       the robot; before, every key press was scheduled for 1.5 s, about 6 s at a 25% slider).
       One 2 cm key press should take about 2 s at 25%. This also shortens the single-waypoint
-      moves of the policy and of `UR_RecordDemos`. To go back: replace `tMove` by
+      moves of the policy. To go back: replace `tMove` by
       `rig.singleMoveTime` in `Lab6Rig.m`.
 - [ ] `UR_TeleopDemos(2)`. Do the keys match what you see? Up = +X (away from the base),
       left = +Y, w/s = up/down, space = gripper, Enter = save, Backspace = again, q = stop,
@@ -86,12 +86,9 @@ anything on Windows. Block 2 repeats the simulated run on PC 17 for that reason.
 - [ ] TIME one episode (about 35 to 40 key presses). The manual gives no time for Task 4 yet.
 - [ ] Then `UR_TeleopDemos(10)` twice, to 20 episodes, spread over the pick area.
 
-## 6b. Backup route: scripted recording (ROBOT MOVES ON ITS OWN)
-- [ ] `UR_RecordDemos(2)`: block carried from the square to the pick area, return to a
-      jittered start, pick, place. Time one episode. Does the block creep over many cycles?
-      Does the deliberate sideways error (up to 12 mm, at hover height) ever hit anything?
-- [ ] If keyboard heads fail on hardware, record 20 scripted episodes into a fresh `demos`
-      folder (rename the keyboard one to `demos_keyboard`) and compare.
+(2026-12-04, Ryan: scripted recording with `UR_RecordDemos` is for the simulated station ONLY.
+The script now refuses to run with `s.useSim = false`; the manual sends students who cannot
+get usable keyboard demonstrations to Appendix A. There is no scripted block on hardware.)
 
 ## 7. Tasks 5 to 7 (45 min)
 - [ ] `UR_FineTune('head_20')`: note the time of each part and the final values.

@@ -58,8 +58,9 @@ Labs 1 to 5 are finished. Do not change them unless Ryan asks.
 
 ## Current state: Lab 6
 Students run the pretrained Octo policy, record demonstrations THEMSELVES by keyboard
-teleoperation (`UR_TeleopDemos`, the primary route on hardware and in simulation; the scripted
-`UR_RecordDemos` is the alternative if they cannot get usable keyboard demonstrations),
+teleoperation (`UR_TeleopDemos`, on hardware and in simulation; the scripted `UR_RecordDemos`
+runs on the SIMULATED station only, Ryan's decision 2026-12-04: it refuses with
+`s.useSim = false`, and the manual sends students without usable keyboard demonstrations to Appendix A),
 fine-tune ONLY the action head on cached transformer readouts, and measure the success rate.
 Appendix A is a simulated station behind `s.useSim = true`. Manual Rev1 is written for this.
 

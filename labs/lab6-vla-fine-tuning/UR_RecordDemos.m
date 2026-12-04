@@ -9,6 +9,9 @@ function UR_RecordDemos(nEpisodes)
 %           ep_002, ... inside s.demoFolder, with one picture per policy step
 %           (frame_01.png, ...), a table steps.csv and the sentence in task.txt.
 %
+%   FOR THE SIMULATED STATION ONLY (s.useSim = true, Appendix A of the manual). On
+%   the robot, record with UR_TeleopDemos.
+%
 %   The robot records by itself. You put the block in the square once. For every
 %   episode the robot then
 %     1. carries the block from the square to a random spot in the pick area,
@@ -26,6 +29,11 @@ function UR_RecordDemos(nEpisodes)
 
     if nargin < 1, nEpisodes = 5; end
     s = lab6_settings();
+    if ~s.useSim                             % scripted recording is for the simulated station only
+        fprintf('UR_RecordDemos records on the simulated station only (Appendix A of the manual).\n');
+        fprintf('On the robot, record with UR_TeleopDemos.\n');
+        return;
+    end
     if ~lab6_check_settings(s), return; end
     here = fileparts(mfilename('fullpath'));
     demoDir = fullfile(here, s.demoFolder);
