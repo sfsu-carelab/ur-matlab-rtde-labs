@@ -89,18 +89,6 @@ Two lab folders hold more:
   table and camera. This needs MATLAB and the Python install only, no toolboxes. It is
   written for Windows, Linux and macOS, and has been run on macOS so far.
 
-## For instructors
-
-- Answer keys, solution documents and the sources of the `.p` files are deliberately not
-  included in this public repository; contact the author for them.
-- The feedback forms were designed for course-improvement data collection. If you collect
-  data for research, obtain your institution's IRB approval first.
-- Lab 5 reads the RealSense color sensor as an ordinary USB camera (MATLAB Support Package
-  for USB Webcams); the Intel RealSense SDK is not needed. Run `capture_realsense` once on
-  your lab PC with the camera attached before class.
-- Lab 6 uses a different camera position from Lab 5 (beside the robot base, looking across
-  the table). The manual's "Before You Start" section describes it.
-
 ## License
 
 Code (MATLAB and Python files) is released under the MIT License (see `LICENSE`). Lab manuals,
