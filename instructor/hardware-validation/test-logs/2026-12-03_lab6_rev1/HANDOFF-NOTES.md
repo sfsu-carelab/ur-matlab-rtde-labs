@@ -139,3 +139,18 @@ Times on the Mac: transformer 0.4 s per picture copy (about 25 s per episode), h
 `~/vla-octo-mac`: `venv` (Python 3.10, PC 17's pins plus mujoco, matplotlib), `vlapy/octo-base`
 weights, `work/` with the scripts, `demos_final` (40 episodes) and the heads. About 2.4 GB of
 disk was free at the end; `~/vla-octo-mac/assets` (59 MB) is unused and can be deleted.
+
+
+## Update 2026-12-04: keyboard teleop is the primary recording route
+
+- Decision (Ryan): students record their own demonstrations with `UR_TeleopDemos` on hardware
+  and in simulation; `UR_RecordDemos` (scripted teacher) stays as the alternative, described at
+  the end of Task 4.
+- Manual rebuilt for this: Background (learning from demonstrations, Figure 3 redrawn),
+  Table 1, safety warning, Part 3 / Task 4, troubleshooting, Q3, Appendix A Task 4 and the
+  expected results. The Qualtrics items did not change.
+- `lab6_setup_python` ran from scratch on the Mac (2.5 min, 2.9 GB) and the full Appendix A
+  workflow passed on that install: 20 scripted demos, head_20 8/10, head_5 3/5, pretrained 0/2.
+- UNVERIFIED in the manual: "20 careful keyboard demonstrations ... more than half of the
+  trials" (Appendix A). Evidence is 10 scripted-keypress episodes (4/6). Nothing about teleop
+  has run on the robot; key directions and timing are unknown there.

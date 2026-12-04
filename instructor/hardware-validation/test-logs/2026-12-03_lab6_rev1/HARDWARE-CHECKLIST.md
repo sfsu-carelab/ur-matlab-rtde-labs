@@ -70,26 +70,24 @@ anything on Windows. Block 2 repeats the simulated run on PC 17 for that reason.
       steps, q stops, box stop message, return to start, the closed-gripper prompt at the end.
 - [ ] Note seconds per picture (manual says "about one second" after the first two).
 
-## 6. Task 4, recording (60 min, ROBOT MOVES ON ITS OWN)
-- [ ] `UR_RecordDemos(2)` first. Watch: block carried from the square to the pick area,
-      return to a jittered start, pick, place. TIME ONE EPISODE: the manual says two to three
-      minutes at 25 percent, and the whole lab plan depends on it. If it is over 4 minutes,
-      options: raise `chunkVelocity` in `Lab6Rig.m` (0.3 rad/s now), or cut the manual to 10
-      demonstrations.
-- [ ] Does the block stay square to the gripper over many pick/place cycles, or does it creep?
-      (The teacher does not look; a block that creeps 1 cm is eventually missed.)
-- [ ] Does the deliberate sideways error (up to 12 mm) ever hit anything? It only acts at
-      hover height or above.
-- [ ] Then `UR_RecordDemos(10)` twice more, to 20 good episodes. Delete failed ones.
+## 6. Task 4, keyboard recording (60 min, ROBOT MOVES ON KEY PRESSES)
+- [ ] This is now the PRIMARY route in the manual (decided 12-04). `UR_TeleopDemos` has run
+      only on the simulated station: 10 scripted-keypress episodes gave 4 of 6 placements;
+      Ryan's 3 hand-driven episodes gave 0 of 5 (too few).
+- [ ] `UR_TeleopDemos(2)` first. Do the keys match what you see? Up = +X (away from the base),
+      left = +Y, w/s = up/down, space = gripper, Enter = save, Backspace = again, q = stop,
+      Shift = 5 mm. Is the "put the block, press Enter" prompt clear, and is a hand ever in
+      the workspace when the robot moves?
+- [ ] TIME one key step (one short blended move) and one episode (about 40 key presses).
+      The manual gives no time for Task 4 yet.
+- [ ] Then `UR_TeleopDemos(10)` twice, to 20 episodes, spread over the pick area.
 
-## 6b. Keyboard teleop recording (added 12-04, ROBOT MOVES ON KEY PRESSES)
-- [ ] `UR_TeleopDemos(2)`: the student drives the gripper with the keyboard instead of the
-      scripted teacher. Run in simulation only so far (10 episodes, scripted key presses,
-      then 4 of 6 fine-tuned runs placed the block). NOT in the manual yet.
-- [ ] Do the arrow keys match what you see? Up = +X (away from the base), left = +Y,
-      w/s = up/down, space = gripper, Enter = save, Backspace = again, q = stop, Shift = 5 mm.
-- [ ] Time per key step (one short blended move each) and per episode (about 40 key presses).
-- [ ] Decide: teleop replaces `UR_RecordDemos` in Task 4, or both stay. Then the manual changes.
+## 6b. Backup route: scripted recording (ROBOT MOVES ON ITS OWN)
+- [ ] `UR_RecordDemos(2)`: block carried from the square to the pick area, return to a
+      jittered start, pick, place. Time one episode. Does the block creep over many cycles?
+      Does the deliberate sideways error (up to 12 mm, at hover height) ever hit anything?
+- [ ] If keyboard heads fail on hardware, record 20 scripted episodes into a fresh `demos`
+      folder (rename the keyboard one to `demos_keyboard`) and compare.
 
 ## 7. Tasks 5 to 7 (45 min)
 - [ ] `UR_FineTune('head_20')`: note the time of each part and the final values.

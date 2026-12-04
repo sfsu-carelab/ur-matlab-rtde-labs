@@ -57,11 +57,11 @@ fig.tight_layout(); fig.savefig(f"{OUT}/fig2_view.png", dpi=200, bbox_inches="ti
 # ------------------------------------------------------------------ Figure 3: one demonstration
 fig, ax = plt.subplots(figsize=(7.4, 3.0)); ax.set_xlim(-0.03, 0.64); ax.set_ylim(-0.035, 0.20); ax.set_aspect("equal"); ax.axis("off")
 ax.plot([-0.02, 0.60], [0, 0], color="k", lw=2); ax.text(0.585, -0.022, "table", fontsize=8, ha="right")
-zg, zh, zc = 0.035, 0.095, 0.105
-start, cube, tgt = np.array([0.02, 0.13]), 0.25, 0.50
+zg, zh, zc = 0.035, 0.095, 0.135
+start, cube, tgt = np.array([0.03, 0.135]), 0.25, 0.50
 ax.add_patch(Rectangle((cube - 0.02, 0), 0.04, 0.04, fc="#D9342B", ec="k")); ax.text(cube, -0.022, "block", ha="center", fontsize=8)
 ax.add_patch(Rectangle((tgt - 0.04, -0.004), 0.08, 0.004, fc="k")); ax.text(tgt, -0.022, "square", ha="center", fontsize=8)
-way = [start, [cube, zh], [cube, zg], [cube, zc], [tgt, zc], [tgt, zg + 0.003], [tgt, zc]]
+way = [start, [cube, start[1]], [cube, zg], [cube, zc], [tgt, zc], [tgt, zg], [tgt, zc]]
 pts = [np.array(start)]
 for a, b in zip(way[:-1], way[1:]):
     a, b = np.array(a, float), np.array(b, float); n = int(np.ceil(np.linalg.norm(b - a) / 0.02))
@@ -70,11 +70,11 @@ pts = np.array(pts)
 ax.plot(pts[:, 0], pts[:, 1], "-", color=GREY, lw=1)
 ax.plot(pts[:, 0], pts[:, 1], "o", color=GREY, ms=3)
 ax.plot(pts[::2, 0], pts[::2, 1], "s", mfc="none", mec=BLUE, ms=8, mew=1.3)
-for name, x, y, ha in [("start", start[0], start[1] + 0.014, "left"), ("1 above the block", cube - 0.012, zh + 0.03, "right"),
-                       ("2 down\n3 close", cube + 0.03, zg + 0.012, "left"), ("4 up", cube + 0.012, zc + 0.013, "left"),
+for name, x, y, ha in [("start", start[0], start[1] + 0.014, "left"), ("1 above the block", cube - 0.012, start[1] + 0.014, "right"),
+                       ("2 down\n3 close", cube + 0.03, zg + 0.012, "left"), ("4 up", cube - 0.012, 0.08, "right"),
                        ("5 above the square", tgt, zc + 0.013, "center"), ("6 down\n7 open\n8 up", tgt + 0.02, zg + 0.02, "left")]:
     ax.text(x, y, name, fontsize=8, color="k", ha=ha, va="bottom" if "\n" not in name else "center")
-ax.plot([0.03], [0.185], "o", color=GREY, ms=3); ax.text(0.04, 0.185, "one step of the teacher, at most 2 cm", va="center", fontsize=8)
+ax.plot([0.03], [0.185], "o", color=GREY, ms=3); ax.text(0.04, 0.185, "one step (one key press), 2 cm", va="center", fontsize=8)
 ax.plot([0.33], [0.185], "s", mfc="none", mec=BLUE, ms=8, mew=1.3); ax.text(0.34, 0.185, "a picture is saved here, with the next 4 steps", va="center", fontsize=8)
 ax.annotate("", xy=(0.215, zg), xytext=(0.215, 0), arrowprops=dict(arrowstyle="<->", color=RED)); ax.text(0.208, zg / 2, "grasp height\n(lowest allowed)", ha="right", va="center", fontsize=7, color=RED)
 ax.plot([0.215, cube], [zg, zg], ":", color=RED, lw=0.8)
