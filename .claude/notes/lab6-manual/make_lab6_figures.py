@@ -109,14 +109,17 @@ ax.plot(0, 0, "o", color=GREY, ms=14); ax.text(0.0, 0.035, "robot base", ha="cen
 ax.set_xlim(0.20, -0.42); ax.set_ylim(-0.05, 0.56); ax.set_aspect("equal"); ax.set_xlabel("Y (m)"); ax.set_ylabel("X (m)"); ax.set_title("(a) from above", fontsize=9); ax.grid(alpha=0.2)
 gx0 = 0.70
 ax = axs[1]; ax.plot([0, 1], [0, 0], "k", lw=2); ax.text(0.98, -0.012, "table", ha="right", va="top", fontsize=8)
-ax.add_patch(Rectangle((0.08, 0.035), 0.84, 0.20, fill=False, ec=RED, lw=1.8, ls="--"))
-ax.text(0.5, 0.245, "s.z_travel above the grasp height: highest allowed", ha="center", fontsize=7.5, color=RED)
-ax.text(0.10, 0.042, "s.grasp_z: lowest allowed", ha="left", fontsize=7.5, color=RED)
-ax.add_patch(Rectangle((gx0 - 0.03, 0), 0.06, 0.04, fc="#D9342B", ec="k"))
-gx, gz = 0.70, 0.12
-ax.add_patch(Rectangle((gx - 0.06, gz), 0.12, 0.05, fc="#333333")); ax.add_patch(Rectangle((gx - 0.06, gz - 0.085), 0.014, 0.085, fc="#333333")); ax.add_patch(Rectangle((gx + 0.046, gz - 0.085), 0.014, 0.085, fc="#333333"))
-ax.plot(gx, gz + 0.05, "o", color=BLUE, ms=5); ax.text(gx - 0.03, gz + 0.062, "flange: the point that\nmust stay in the box", fontsize=7.5, color=BLUE, ha="right")
-ax.set_xlim(0, 1); ax.set_ylim(-0.03, 0.28); ax.set_aspect(2.2); ax.axis("off"); ax.set_title("(b) from the side (heights of the flange)", fontsize=9)
+gx, tip = 0.70, 0.015                      # fingertips 15 mm above the table, around the block
+zg = tip + 0.085 + 0.05                    # height of the flange in that position = s.grasp_z
+ax.add_patch(Rectangle((gx0 - 0.02, 0), 0.04, 0.04, fc="#D9342B", ec="k"))
+ax.add_patch(Rectangle((gx - 0.06, zg - 0.05), 0.12, 0.05, fc="#333333")); ax.add_patch(Rectangle((gx - 0.04, tip), 0.014, 0.085, fc="#333333")); ax.add_patch(Rectangle((gx + 0.026, tip), 0.014, 0.085, fc="#333333"))
+ax.add_patch(Rectangle((0.08, zg), 0.84, 0.20, fill=False, ec=RED, lw=1.8, ls="--"))
+ax.plot(gx, zg, "o", color=BLUE, ms=6, zorder=5); ax.text(gx, zg + 0.012, "flange: the point that\nmust stay in the box", fontsize=7.5, color=BLUE, ha="center")
+ax.text(0.5, zg + 0.21, "s.grasp_z + s.z_travel: highest allowed", ha="center", fontsize=7.5, color=RED)
+ax.text(0.10, zg - 0.006, "lowest allowed", ha="left", va="top", fontsize=7.5, color=RED)
+ax.annotate("", xy=(0.47, zg), xytext=(0.47, 0), arrowprops=dict(arrowstyle="<->", color=RED))
+ax.text(0.46, zg / 2, "s.grasp_z: height of the flange\nwhen the fingers are\naround the block", ha="right", va="center", fontsize=7.5, color=RED)
+ax.set_xlim(0, 1); ax.set_ylim(-0.03, zg + 0.24); ax.set_aspect(1.6); ax.axis("off"); ax.set_title("(b) from the side (heights of the flange)", fontsize=9)
 fig.tight_layout(); fig.savefig(f"{OUT}/fig5_box.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 
 # ------------------------------------------------------------------ Figure A1: the simulated station
