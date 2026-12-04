@@ -26,9 +26,8 @@ https://github.com/sfsu-carelab/ur-matlab-rtde-labs
 Folder layout (reorganised 2026-12-04). The repository holds only three things:
 - `labs/lab1-teach-pendant-and-safety/` ... `labs/lab6-vla-fine-tuning/`: each lab is
   self-contained: the manual, the student files, and whatever accompanies them (Lab 5:
-  `camera-setup/`, `offline_pictures/`). `labs/<lab>/instructor/` exists only on our
-  machines and in Box, for Labs 3 and 4 (p-file sources, `build_pfile.m`, key, solutions);
-  everything in it is gitignored, so the public repository has no instructor folders.
+  `camera-setup/`, `offline_pictures/`). `labs/<lab>/instructor/` exists only where an
+  instructor needs it (Labs 3 and 4: the p-file sources, key and solutions, mostly ignored).
 - `feedback-forms/` (was `assessment/`): `paper-forms/` and `qualtrics/`.
 - `claude/`: OUR logs and notes, nothing a student or instructor needs. One folder per lab
   (`claude/lab3/` ... `claude/lab6/`) with the dated session folders (handoff notes, logs,
