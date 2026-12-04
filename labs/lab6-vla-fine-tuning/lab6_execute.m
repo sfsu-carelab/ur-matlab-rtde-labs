@@ -10,7 +10,7 @@ function [nDone, leftBox] = lab6_execute(rig, box, D, G)
 %   OUTPUT: nDone   - number of steps that were carried out
 %           leftBox - true when a step would have left the box in X or Y
 %
-%   The same function runs the steps of the teacher (UR_RecordDemos) and the
+%   The same function runs the steps of a recording (UR_TeleopDemos, UR_RecordDemos) and the
 %   steps of the policy (UR_RunPolicy), so the robot moves in the same way when
 %   it is recorded and when it is controlled. The checks, in order:
 %     1. Z below or above the box is moved back to the edge of the box, so the

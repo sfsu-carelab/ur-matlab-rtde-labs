@@ -9,7 +9,7 @@ from matplotlib.patches import FancyBboxPatch, Rectangle, FancyArrowPatch, Polyg
 from PIL import Image
 
 OUT, WORK = sys.argv[1], sys.argv[2]
-REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
+HERE = os.path.dirname(os.path.abspath(__file__))
 BLUE, ORANGE, GREEN, GREY, RED = "#2F5496", "#C55A11", "#548235", "#595959", "#C00000"
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9})
 
@@ -44,7 +44,7 @@ ax.text(-0.3, 0.3, "MATLAB owns the camera, the robot and the loop.", fontsize=8
 fig.savefig(f"{OUT}/fig1_loop.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 
 # ------------------------------------------------------------------ Figure 2: what the policy sees
-real = np.asarray(Image.open(f"{REPO}/instructor/hardware-validation/test-logs/2026-11-19_lab6_octo/primary_bridge2.png").convert("RGB"))
+real = np.asarray(Image.open(f"{HERE}/../2026-11-19_lab6_octo/primary_bridge2.png").convert("RGB"))
 c = [101, 1, 720, 720]
 fig, axs = plt.subplots(1, 2, figsize=(7.4, 2.9), gridspec_kw={"width_ratios": [1280 / 720, 1]})
 axs[0].imshow(real); axs[0].add_patch(Rectangle((c[0], c[1]), c[2] - 1, c[3] - 2, fill=False, ec="yellow", lw=2))

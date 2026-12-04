@@ -21,7 +21,7 @@ calibration_results.txt
 __pycache__/
 
 # Lab 6: recorded demonstrations, fine-tuned heads and run logs are made at each station
-labs/lab6-language-directed-pick/demos*/
-labs/lab6-language-directed-pick/heads/
-labs/lab6-language-directed-pick/runs/
+labs/lab6-vla-fine-tuning/demos*/
+labs/lab6-vla-fine-tuning/heads/
+labs/lab6-vla-fine-tuning/runs/
 readout_cache.npz

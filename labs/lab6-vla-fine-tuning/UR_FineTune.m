@@ -36,7 +36,7 @@ function UR_FineTune(name, nEpisodes, trainSteps)
     demoDir = fullfile(here, s.demoFolder);
     nHave = numel(dir(fullfile(demoDir, 'ep_*')));
     if nHave < 2
-        fprintf('  The folder %s holds %d episodes. Record at least 2 with UR_RecordDemos first.\n', s.demoFolder, nHave);
+        fprintf('  The folder %s holds %d episodes. Record at least 2 with UR_TeleopDemos first.\n', s.demoFolder, nHave);
         return
     end
     if ~isfile(s.pythonExe)
@@ -70,7 +70,7 @@ function UR_FineTune(name, nEpisodes, trainSteps)
     subplot(1, 2, 2);
     plot(L(:, 1), L(:, 4), '-s', 'LineWidth', 1.2, 'MarkerSize', 4);
     grid on; xlabel('training step'); ylabel('position error on validation pictures (mm per step)');
-    title('How far the predicted steps are from the teacher''s');
+    title('How far the predicted steps are from the recorded ones');
     fprintf('\n  Final values:  training loss %.3f   validation loss %.3f   position error %.1f mm   gripper correct %.0f%%\n', ...
         L(end, 2), L(end, 3), L(end, 4), L(end, 5));
     fprintf('  Run it with:  UR_RunPolicy(''%s'')\n\n', name);

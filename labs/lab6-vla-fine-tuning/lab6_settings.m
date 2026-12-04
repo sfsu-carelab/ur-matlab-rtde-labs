@@ -7,7 +7,7 @@ function s = lab6_settings()
 %   OUTPUT: s - a structure with one field per setting (s.robotIP, s.task, ...)
 %
 %   This is the ONLY file you edit in Lab 6. The scripts UR_RunPolicy,
-%   UR_RecordDemos, UR_FineTune, UR_Where, lab6_view and test_lab6_offline all
+%   UR_TeleopDemos, UR_RecordDemos, UR_FineTune, UR_Where, lab6_view and test_lab6_offline all
 %   read their values from here. Save the file after every change.
 %
 %   Values that are still nan (not a number) are placeholders. A script stops
@@ -90,14 +90,14 @@ function s = lab6_settings()
 
 
     %% ====================================================================
-    %  HOW DEMONSTRATIONS ARE RECORDED (UR_RecordDemos)
+    %  HOW DEMONSTRATIONS ARE RECORDED (UR_TeleopDemos, UR_RecordDemos)
     %  ====================================================================
     s.demoFolder = 'demos';    % folder (inside the Lab 6 folder) that holds ep_001, ep_002, ...
-    s.step       = 0.02;       % length of one step of the scripted teacher, meters
-    s.hover_dz   = 0.06;       % the teacher arrives this far above grasp_z before it descends
-    s.carry_dz   = 0.07;       % and carries the block this far above grasp_z
-    s.place_dz   = 0.003;      % and releases it this far above grasp_z
-    s.noise      = 0.012;      % size of the deliberate sideways errors in a demonstration, meters
+    s.step       = 0.02;       % length of one step of a demonstration (one key press), meters
+    s.hover_dz   = 0.06;       % UR_RecordDemos only: arrive this far above grasp_z before the descent
+    s.carry_dz   = 0.07;       % UR_RecordDemos only: carry the block this far above grasp_z
+    s.place_dz   = 0.003;      % UR_RecordDemos only: release it this far above grasp_z
+    s.noise      = 0.012;      % UR_RecordDemos only: size of its deliberate sideways errors, meters
 
 
     %% ====================================================================

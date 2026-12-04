@@ -114,8 +114,7 @@ function UR_RecordDemos(nEpisodes)
             if s.noise > 0 && all(Ge == g) && pEnd(3) >= s.grasp_z + s.hover_dz - 0.001 && rand < 0.5
                 De(end, 1:2) = De(end, 1:2) + (2 * rand(1, 2) - 1) * s.noise;
             end
-            figure(fig); imshow(img);
-            title(sprintf('episode %d, picture %d   [q stops after this episode]', e, k)); drawnow;
+            show(fig, img, sprintf('episode %d, picture %d   [q stops after this episode]', e, k));
             lab6_execute(rig, box, De, Ge);
             goals = goalsAfter;
         end
@@ -138,8 +137,8 @@ function UR_RecordDemos(nEpisodes)
         else
             fprintf('  Episode %d saved: %d pictures.\n', e, k);
         end
-        if strcmp(getappdata(fig, 'key'), 'q')
-            fprintf('  Stopped by the user (q in the figure window).\n');
+        if ~ishandle(fig) || strcmp(getappdata(fig, 'key'), 'q')
+            fprintf('  Stopped by the user (q in the figure window, or the window was closed).\n');
             break
         end
     end
@@ -163,4 +162,10 @@ end
 
 function w = yesno(tf)
     if tf, w = 'yes'; else, w = 'NO'; end
+end
+
+function show(fig, img, txt)
+%SHOW  Draw the picture in the figure window, if the window is still open.
+    if ~ishandle(fig), return; end
+    figure(fig); imshow(img); title(txt); drawnow;
 end

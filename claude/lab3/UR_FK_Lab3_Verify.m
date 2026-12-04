@@ -24,17 +24,17 @@ arguments
     opts.MaxY     (1,1) double  =  0.06  % back wall on +y: no link point beyond this
 end
 
-% this file lives in <repo>/instructor/hardware-validation/
-root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-addpath(fullfile(root, 'labs', 'lab3-forward-kinematics'));
-logDir = fullfile(root, 'instructor', 'hardware-validation', 'test-logs', ...
+% this file lives in <repo>/claude/lab3/
+here = fileparts(mfilename('fullpath'));
+addpath(fullfile(fileparts(fileparts(here)), 'labs', 'lab3-forward-kinematics'));
+logDir = fullfile(here, ...
                   [char(datetime('now', 'Format', 'yyyy-MM-dd_HHmmss')) '_lab3_task4']);
 
 theta_home = [0, -90, 0, -90, 0, 0];
 
 % Table 6 poses in SCREW angles (deg). 1 and 2 are the manual's; 3 to 6 are
 % instructor picks that between them move every joint. All six were run on
-% the UR3e on 2026-11-06 (test-logs/2026-11-06_151343_lab3_task4 and
+% the UR3e on 2026-11-06 (2026-11-06_151343_lab3_task4 and
 % 2026-11-06_152626_lab3_task4): worst error 1.19 mm, 0.38 deg.
 %
 % Room note (SEC 414, 2026-11-06): walls on the robot's +y side (back, where

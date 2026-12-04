@@ -23,9 +23,18 @@ for Ryan's SFSU MSME thesis and an ASEE 2026 paper. Students run the `.m` script
 MATLAB desktop; the manuals are the `.docx` files in each lab folder. Public mirror:
 https://github.com/sfsu-carelab/ur-matlab-rtde-labs
 
-One folder layout: `labs/lab1-teach-pendant-and-safety/` ... `labs/lab6-language-directed-pick/`,
-`instructor/hardware-validation/`, `assessment/`, `resources/`. (The smoke test still also
-recognises the old Box names, which is harmless.) Some material lives in the working tree on
+Folder layout (reorganised 2026-12-04). The repository holds only three things:
+- `labs/lab1-teach-pendant-and-safety/` ... `labs/lab6-vla-fine-tuning/`: each lab is
+  self-contained: the manual, the student files, and whatever accompanies them (Lab 5:
+  `camera-setup/`, `offline_pictures/`). `labs/<lab>/instructor/` exists only where an
+  instructor needs it (Labs 3 and 4: the p-file sources, key and solutions, mostly ignored).
+- `feedback-forms/` (was `assessment/`): `paper-forms/` and `qualtrics/`.
+- `claude/`: OUR logs and notes, nothing a student or instructor needs. One folder per lab
+  (`claude/lab3/` ... `claude/lab6/`) with the dated session folders (handoff notes, logs,
+  the scripts that build the manuals and figures), and `claude/cross-lab/` for the sessions
+  that covered several labs (2026-10-28, 2026-11-04).
+Removed on 2026-12-04 at Ryan's request: `UR_HardwareSmokeTest.m` and its RUNBOOK (git history
+has them). No smoke tests or other development tooling outside `claude/`.
 the lab PC and in Box but is gitignored so it never reaches the public mirror: every
 `archive/` folder, `*_Rev<n>.docx` and `.pdf` old manual revisions, the Lab 3 answer key
 `UR_FK_Lab_KEY.m`, `test_all_models.m`, `run_self_tests.m`, the Lab 4 `check_waypoints.m` and its test, and the instructor solutions
@@ -42,66 +51,65 @@ once by hand and only change if someone edits them. Never force-add them.
 | 3 Forward kinematics (PoE) | `labs/lab3-forward-kinematics` | `UR_FK_Lab.m` + helpers, `run_self_tests.p` (source, key and solutions in `instructor/`, ignored) | manual at Rev3 (2026-11-09, built on Dr. Quintero's Rev2): screw axes now use the ROBOT'S OWN joint directions, lengths named L1 to L6, Part 4 is jog-and-compare. Checked offline only (all 8 models vs UR DH model, and the 2026-11-06 robot measurements reproduce to 1.2 mm); NOT yet re-run on the robot or opened in Word. See test-logs/2026-11-09_lab3_rev3 |
 | 4 Pick and place | `labs/lab4-pick-and-place` | `UR_PickPlace_Lab.m`, `check_waypoints.p` (source and test in `instructor/`, ignored; rebuild with `instructor/build_pfile.m`) | MATLAB half VERIFIED ON HARDWARE 2026-11-16 (PC 17, UR3e): Task 4 readout, eight waypoint checks PASS on real taught poses, full eleven-step run at a 100 percent slider picked and placed the cube, cycle time 30.4 s. Manual at Rev4 (2026-11-16): Ready position is a RULE (joint 5 = 90, joint 6 = 0, joints 2+3+4 = -270, joints 1 to 3 chosen to clear the group's walls), Move Here is in the 3D tab of the left sidebar, Robotiq screen under Application > URCaps, plus eight wording fixes from a three-persona simulated-student review and a check of every pendant name against the PolyScope X 10.12 handbook (all match). Rev3 (Dr. Quintero's feedback: Timer nodes, tic/toc, `moveEndTime` 3 s, Table 4 with X/Y/Z, server script in the lab folder). NOT verified: 25 and 50 percent runs, Part 2 on the pendant (node names, Variable tab, Gripper and Timer nodes). See test-logs/2026-11-16_lab4_hw |
 | 5 Vision-guided pick | `labs/lab5-vision-guided-pick` | `lab5_settings.m` (the only student-edited file), `UR_VisionPick_Lab.m`, `UR_CalibrateCamera.m`, `UR_GoTo.m`, `measure_color.m` + helpers, `offline_pictures/` | REV4 CODE VERIFIED ON HARDWARE 2026-11-30 (PC 17, UR3e, camera remounted bird's-eye with the base at the top left): lint clean, offline tests pass, Appendix A saved-pictures path run on the desktop, calibration RMS 1.20 mm with robot-placed blocks, five batch picks 1.2 to 2.4 mm, `UR_VisionPick_Lab` picked and placed from the desktop in 33 s at 100 percent, `UR_GoTo` moves and its stopped-program message OK. Two code changes that day: the no-robot calibration no longer asks for typed positions (student fills s.XY from Table A2, pick script shows residuals) and a string(nan) crash in the results file fixed. Manual at Rev5 (2026-11-30 evening, Mac, on Box; Dr. Quintero edited it on Box that night, wording only, and HIS file is the current Rev5, so build any later revision on it): the seven changes of that session ("Freedrive" not "jog", white sheet + marker marks, Task 4 step 1, Appendix A Task 4, clear ur, timings, Figure 3a from the new camera view); the Task 4 touch stays on the X, Y, Z buttons, NOT Freedrive (see test-logs/2026-11-30_lab5_rev5). Slider stays at 25 percent for the whole lab (no other speeds in the manual). `UR_CalibrateCamera` now OPENS THE GRIPPER when it starts (new `open_gripper`, students no longer use the Robotiq screen). Rev5 code checked on PC 17 the same evening: lint clean, offline tests pass, the gripper opens at the start of `UR_CalibrateCamera` (a repeated open only prints the hint), and a move refused while the program is stopped does NOT fire on Play (see the Rev5 notes). Rev5 docx opened in Word via COM: tables, figures, equations and list restarts all as built. NOT verified: `UR_CalibrateCamera` typed-go prompts on the robot, block 6 failure cases, URSim (block 7). |
-| 6 Fine-tuning a VLA policy | `labs/lab6-language-directed-pick` | `lab6_settings.m` (the only student-edited file), `UR_RunPolicy.m`, `UR_TeleopDemos.m` (primary demo recorder, keyboard), `UR_RecordDemos.m` (scripted backup), `UR_FineTune.m`, `UR_Where.m`, `lab6_view.m`, `test_lab6_offline.m`, `lab6_setup_python.m` + helpers, and the Python side `lab6_policy.py`, `lab6_finetune.py`, `lab6_sim.py` | REBUILT 2026-12-03 on the Mac (Ryan: hand students the Octo policy and have them fine-tune it for one pick and place). Students run the pretrained policy, let the robot record demonstrations by itself with a scripted teacher, fine-tune ONLY the action head on cached transformer readouts (minutes on CPU), and measure the success rate. Appendix A is a MuJoCo simulated station behind `s.useSim = true`. Manual Rev1 written. LINT CLEAN AND THE WHOLE WORKFLOW RAN IN MATLAB R2026b ON THE SIMULATED STATION ON THE MAC (12-03 evening: offline test passes, record, fine-tune, 5 of 6 fine-tuned runs place the block). NOTHING HAS BEEN ON THE ROBOT OR ON WINDOWS: the robot and camera half of `Lab6Rig.m` has never run. Next: `test-logs/2026-12-03_lab6_rev1/HARDWARE-CHECKLIST.md`. The Gemini code moved to `test-logs/2026-11-16_lab6_vla/gemini_lab6_code`; `UR_HardwareSmokeTest.m` and the RUNBOOK still refer to it (not yet updated). History: test-logs/2026-11-19_lab6_octo (zero-shot Octo on hardware), 2026-11-16_lab6_vla (Gemini) |
+| 6 Fine-tuning a VLA policy | `labs/lab6-vla-fine-tuning` | `lab6_settings.m` (the only student-edited file), `UR_RunPolicy.m`, `UR_TeleopDemos.m` (primary demo recorder, keyboard), `UR_RecordDemos.m` (scripted backup), `UR_FineTune.m`, `UR_Where.m`, `lab6_view.m`, `test_lab6_offline.m`, `lab6_setup_python.m` + helpers, and the Python side `lab6_policy.py`, `lab6_finetune.py`, `lab6_sim.py` | REBUILT 2026-12-03 on the Mac (Ryan: hand students the Octo policy and have them fine-tune it for one pick and place). Students run the pretrained policy, let the robot record demonstrations by itself with a scripted teacher, fine-tune ONLY the action head on cached transformer readouts (minutes on CPU), and measure the success rate. Appendix A is a MuJoCo simulated station behind `s.useSim = true`. Manual Rev1 written. LINT CLEAN AND THE WHOLE WORKFLOW RAN IN MATLAB R2026b ON THE SIMULATED STATION ON THE MAC (12-03 evening: offline test passes, record, fine-tune, 5 of 6 fine-tuned runs place the block). NOTHING HAS BEEN ON THE ROBOT OR ON WINDOWS: the robot and camera half of `Lab6Rig.m` has never run. Next: `test-logs/2026-12-03_lab6_rev1/HARDWARE-CHECKLIST.md`. The Gemini code moved to `test-logs/2026-11-16_lab6_vla/gemini_lab6_code`; `UR_HardwareSmokeTest.m` and the RUNBOOK still refer to it (not yet updated). History: test-logs/2026-11-19_lab6_octo (zero-shot Octo on hardware), 2026-11-16_lab6_vla (Gemini) |
 
-Instructor tooling: `instructor/hardware-validation/UR_HardwareSmokeTest.m` plus the
-`RUNBOOK - End-to-end hardware test, Labs 2-6.md` in the same folder.
+Hardware check of Lab 3: `claude/lab3/UR_FK_Lab3_Verify.m`.
 
 ## Current state and next steps
 Read, in order:
-1. `instructor/hardware-validation/test-logs/2026-10-28_183517/HANDOFF-NOTES.md`
+1. `claude/cross-lab/2026-10-28_183517/HANDOFF-NOTES.md`
    (CobotName fix, readCartesianPose is the MODEL's FK not the pendant TCP, gripper stubs in
    the stock URServerScript, speed slider vs EndTime timeout).
-2. `instructor/hardware-validation/test-logs/2026-11-04_session/HANDOFF-NOTES.md`
+2. `claude/cross-lab/2026-11-04_session/HANDOFF-NOTES.md`
    (camera decision and the USB 2 cable finding, what is still open).
-3. `instructor/hardware-validation/test-logs/2026-11-04_PC17_session/HANDOFF-NOTES.md`
+3. `claude/cross-lab/2026-11-04_PC17_session/HANDOFF-NOTES.md`
    (PC 17: network OK, smoke test layout fix, folder consolidation, webcam package install
    state, Lab 5 progress).
-4. `instructor/hardware-validation/test-logs/2026-11-06_lab3_session/HANDOFF-NOTES.md`
+4. `claude/lab3/2026-11-06_lab3_session/HANDOFF-NOTES.md`
    (Lab 3 verified on hardware at 6 poses, robot TCP read from port 30002, ROOM GEOMETRY
    AND KEEP-OUT BOX after an e-stop, simulated-student review of the manual, proposed
    fixes).
-5. `instructor/hardware-validation/test-logs/2026-11-09_lab3_rev3/HANDOFF-NOTES.md`
+5. `claude/lab3/2026-11-09_lab3_rev3/HANDOFF-NOTES.md`
    (Mac session: Dr. Quintero's review, Lab 3 Rev3, convention switch, p-file, what is
    still unverified).
-6. `instructor/hardware-validation/test-logs/2026-11-13_lab4_rev2/HANDOFF-NOTES.md`
+6. `claude/lab4/2026-11-13_lab4_rev2/HANDOFF-NOTES.md`
    (Mac session: Lab 4 manual Rev2, script comment changes, simulated run, open items).
-7. `instructor/hardware-validation/test-logs/2026-11-16_lab4_hw/HANDOFF-NOTES.md`
+7. `claude/lab4/2026-11-16_lab4_hw/HANDOFF-NOTES.md`
    (PC 17: Lab 4 MATLAB half run on the robot, measured waypoints, Ready rule, Rev4 docx
    patched in place without Python, what is still unverified on the pendant).
-8. `instructor/hardware-validation/test-logs/2026-11-16_lab6_vla/HANDOFF-NOTES.md`,
+8. `claude/lab6/2026-11-16_lab6_vla/HANDOFF-NOTES.md`,
    `pi0_feasibility.md` and `vla_matlab_in_loop_plan.md` (PC 17: Gemini live from MATLAB,
    key-file crash, 429 limit, camera moved since 11-04, VLM calibration script, Lab 6
    tabled; Mac: MATLAB-in-the-loop SmolVLA plan, Ryan's requirement that MATLAB stays in
    the control loop and Python is for training and serving only).
-9. `instructor/hardware-validation/test-logs/2026-11-19_lab6_octo/HANDOFF-NOTES.md`
+9. `claude/lab6/2026-11-19_lab6_octo/HANDOFF-NOTES.md`
    (PC 17: the MathWorks File Exchange VLA item is Octo/RT-1-X through pyenv; its Python
    environment was built at `C:\Users\924414657\vla-octo` and Octo runs from R2024b with no
    Simulink; `UR_VLA_Octo_Prototype.m` closed-loop script; ten hardware runs with Ryan in the
    afternoon, the camera-placement finding, the measured box, the server-script restart
    trap; section 23 is the day summary and the next-steps list).
 
-10. `instructor/hardware-validation/test-logs/2026-11-25_lab5_rev3/HANDOFF-NOTES.md`
+10. `claude/lab5/2026-11-25_lab5_rev3/HANDOFF-NOTES.md`
    (Mac: Lab 5 manual Rev3, the simulated-hardware and simulated-student audits, the
    gripper-open line added to the pick script, what must still be linted and run on a lab PC).
 
-11. `instructor/hardware-validation/test-logs/2026-11-30_lab5_rev4/HANDOFF-NOTES.md`
+11. `claude/lab5/2026-11-30_lab5_rev4/HANDOFF-NOTES.md`
    (Mac: Lab 5 Rev4 after Dr. Quintero's review, the settings file, go moves, offline
    pictures and URSim option; `HARDWARE-CHECKLIST.md` there is the next thing to run).
 
 Ryan's working order, agreed 2026-11-04: make Lab 5 work end to end on hardware, THEN update
 its manual; make Lab 6 work, THEN update its docs. No manual edits before the code runs.
-Do one step at a time and report; do not fan out into side edits (runbook, smoke test,
+Do one step at a time and report; do not fan out into side edits (other labs,
 manuals) without asking first.
 
-12. `instructor/hardware-validation/test-logs/2026-11-30_lab5_rev4_hw/HANDOFF-NOTES.md`
+12. `claude/lab5/2026-11-30_lab5_rev4_hw/HANDOFF-NOTES.md`
    (PC 17, afternoon: checklist blocks 2 to 5 done, Rev4 code verified on the robot from batch
    with Ryan at the e-stop, two code changes, the Rev5 manual change list, what is still open).
 
-13. `instructor/hardware-validation/test-logs/2026-11-30_lab5_rev5/HANDOFF-NOTES.md`
+13. `claude/lab5/2026-11-30_lab5_rev5/HANDOFF-NOTES.md`
    (Mac: Lab 5 Rev5 built from the hardware notes and put on Box; the Freedrive decision).
 
-14. `instructor/hardware-validation/test-logs/2026-12-03_lab6_rev1/HANDOFF-NOTES.md`
+14. `claude/lab6/2026-12-03_lab6_rev1/HANDOFF-NOTES.md`
    (Mac: Lab 6 rebuilt as head-only fine-tuning of Octo, the simulated station, simulation
    results, everything that is unverified; `HARDWARE-CHECKLIST.md` there is the next thing to run).
 
@@ -123,7 +131,7 @@ Next PC checklist, before anything else:
 - Camera on a USB 3 cable/port: `webcamlist` shows "...435i RGB", `snapshot` returns a frame.
   On a USB 2 cable the camera enumerates, lists modes, and never delivers a frame (both in
   MATLAB and in Windows' own capture path). That was the 2026-11-04 blocker.
-- Gemini key as the only line of `labs/lab6-language-directed-pick/gemini_api_key.txt`, then
+- Gemini key as the only line of `labs/lab6-vla-fine-tuning/gemini_api_key.txt`, then
   `test_vlm_offline` Part 2 from batch.
 - Pendant: `URServerScript_Robotiq2F_PolyScopeX.script` (gripper calls enabled, PolyScope X
   names rq_close_and_wait / rq_open_and_wait) loaded and playing. The plain
@@ -135,12 +143,11 @@ Next PC checklist, before anything else:
    session** (rule relaxed by Ryan on 2026-11-30: he is at the e-stop, the slider is at 25
    percent and the safety planes are set). Announce what the next batch script will move
    before you run it, one motion script at a time, and never from a background command.
-   Without that go-ahead, scripts that move the robot (`UR_HardwareSmokeTest` without
-   `DryRun=true`, `UR_PickPlace_Lab`, `UR_VisionPick_Lab`, `UR_VLA_Lab`) are run by Ryan from
+   Without that go-ahead, scripts that move the robot (`UR_PickPlace_Lab`, `UR_VisionPick_Lab`, and in Lab 6
+   `UR_RunPolicy`, `UR_TeleopDemos`, `UR_RecordDemos`) are run by Ryan from
    the MATLAB desktop with the e-stop in hand. Lint (`checkcode`), the offline tests
-   (`test_vision_offline`, `test_vlm_offline`), `UR_FK_Lab_KEY`, camera captures, robot
-   reads, the live Gemini test and `UR_HardwareSmokeTest(DryRun=true, ...)` are always fine
-   in batch. `input()` does not work in batch mode. This relaxation is for Ryan's own
+   (`test_vision_offline`, `test_lab6_offline`), `UR_FK_Lab_KEY`, camera captures and robot
+   reads are always fine in batch. `input()` does not work in batch mode. This relaxation is for Ryan's own
    verification sessions; the student scripts keep every prompt and confirmation.
    Note: a batch MATLAB that opens the camera while the desktop MATLAB holds it will hang;
    only one process can own the camera.
@@ -158,7 +165,7 @@ Next PC checklist, before anything else:
    go in as the smallest change that works, with a one-line comment saying what was observed,
    and the same note in the handoff file. No silent fallbacks or workarounds in student code:
    if a lab needs a package, the lab requires it openly.
-5. **Never put the Gemini API key in any file other than `labs/lab6-language-directed-pick/gemini_api_key.txt`**,
+5. **Never put the Gemini API key in any file other than `labs/lab6-vla-fine-tuning/gemini_api_key.txt`**,
    and never upload that file anywhere (it is in the mirror's `.gitignore`).
    `setenv('GEMINI_API_KEY', ...)` in MATLAB is the alternative.
 6. No em dashes in any text you write for the manuals or questionnaires (Ryan's rule).
@@ -169,8 +176,8 @@ Next PC checklist, before anything else:
 ## Facts you need
 - Robot: UR3e, PolyScope X, RTDE enabled, `URServerScript` loaded as a Script Code node and
   PLAYING (green) before MATLAB can command it (Lab 2 manual). The stock script's gripper
-  functions are stubs; use `instructor/hardware-validation/URServerScript_Robotiq2F_PolyScopeX.script`
-  (the non-PolyScopeX file keeps the PolyScope 5 names and fails to compile on this robot).
+  functions are stubs; use `labs/lab2-matlab-rtde-setup/URServerScript_Robotiq2F_PolyScopeX.script`
+  (the non-PolyScopeX file, now in `claude/cross-lab/`, keeps the PolyScope 5 names and fails to compile on this robot).
   Internet (campus wired NIC or Wi-Fi) and the robot link must be up at the same time for Lab 6.
 - Lab 3 conventions (CHANGED 2026-11-09, Rev3): the PoE screw axes point the way the robot
   itself counts positive (joints 1 and 5 about +z, joints 2, 3, 4, 6 about -y), so
@@ -231,11 +238,11 @@ Next PC checklist, before anything else:
   (lxml present, no python-docx or pypdf; `pip install --target <folder> <pkg>` works
   without admin). Found 2026-11-16. The docx manuals can also be patched without Python:
   unzip, replace text runs in `word/document.xml`, rezip with forward-slash entry names
-  (scripts in `test-logs/2026-11-16_lab4_hw/`), then open in Word via COM to verify.
+  (scripts in `claude/lab4/2026-11-16_lab4_hw/`), then open in Word via COM to verify.
 
 ## Evidence and handoff
-Everything goes in `instructor/hardware-validation/test-logs/<timestamp>/`: the smoke test
-writes `smoketest.log`, `results.json`, `camera.png`, `vlm_point.png` there on its own. You add
+Everything for one lab goes in `claude/lab<N>/<date>_<what>/`; a session that covers several
+labs goes in `claude/cross-lab/<date>_<what>/`. You add
 `HANDOFF-NOTES.md` (what was run, what passed, every error verbatim, every code change with
 file, line and why, the Lab 5 numbers, Lab 6 instructions tried and what the model returned,
 open questions) and `lab5_values.txt`. Changed `.m` files stay in place in their lab folders.

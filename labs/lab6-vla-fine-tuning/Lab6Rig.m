@@ -12,7 +12,7 @@ classdef Lab6Rig < handle
 %   rig.grip('grip')             close the gripper;  rig.grip('release') opens it
 %   clear rig                    release the camera and the robot connection
 %
-%   You do not call this file yourself. UR_RunPolicy, UR_RecordDemos, UR_Where and
+%   You do not call this file yourself. UR_RunPolicy, UR_TeleopDemos, UR_RecordDemos, UR_Where and
 %   lab6_view use it, so that the same scripts work at the robot and, with
 %   s.useSim = true in lab6_settings.m, on the simulated station of Appendix A.
 %
@@ -134,7 +134,10 @@ classdef Lab6Rig < handle
             [Q, T, blend] = rig.planWaypoints(T, q0);
             if isempty(Q), return; end
             if size(Q, 1) == 1
-                sendJointConfigurationAndWait(rig.ur, Q, EndTime = rig.singleMoveTime);
+                % A short move gets a short time (about 4 cm/s at a 100% speed slider), so
+                % that one key press of UR_TeleopDemos does not take as long as a long move.
+                tMove = min(rig.singleMoveTime, max(0.5, norm(T(1, 4:6) - cur(4:6)) / 0.04));
+                sendJointConfigurationAndWait(rig.ur, Q, EndTime = tMove);
             else
                 % Hardware, 2026-11-19: followJointWaypoints takes the waypoints as COLUMNS
                 % (6 x N). With a blend radius the first and the last waypoint always stop, so

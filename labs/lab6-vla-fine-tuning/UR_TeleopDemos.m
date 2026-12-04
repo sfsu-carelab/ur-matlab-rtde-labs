@@ -9,7 +9,7 @@ function UR_TeleopDemos(nEpisodes)
 %           ep_002, ... inside s.demoFolder, with the camera pictures
 %           (frame_01.png, ...), a table steps.csv and the sentence in task.txt.
 %
-%   You are the teacher. For every episode you put the block somewhere in the
+%   You are the demonstrator. For every episode you put the block somewhere in the
 %   pick area, and then you drive the gripper to the block, pick it up and put
 %   it in the square. Every key press is one step. The script saves a picture
 %   before every s.exec_steps steps, together with the four steps that you
@@ -23,7 +23,8 @@ function UR_TeleopDemos(nEpisodes)
 %     space                close or open the gripper
 %     Enter                the block is in the square: save this episode
 %     Backspace            throw this episode away and record it again
-%     q                    stop (the episode in progress is not saved)
+%     q                    stop (the episode in progress is not saved); closing the
+%                          figure window does the same
 %   A step is s.step long. Hold Shift for a short step of 5 mm.
 %
 %   SAFETY: the robot moves only when you press a key, and after an episode
@@ -95,8 +96,7 @@ function UR_TeleopDemos(nEpisodes)
             a = s.pick_area;
             rig.simPlaceCube([a(1) + (cx + rand) * (a(2) - a(1)) / 3, a(3) + (cy + rand) * (a(4) - a(3)) / 3]);
         else
-            figure(fig); imshow(rig.picture());
-            title(sprintf('episode %d: put the block at a new spot in the pick area, step back, press Enter', e)); drawnow;
+            show(fig, rig.picture(), sprintf('episode %d: put the block at a new spot in the pick area, step back, press Enter', e));
             fprintf('  Episode %d: put the block at a new spot in the pick area, step back, then press Enter in the figure window.\n', e);
             key = '';
             while ~any(strcmp(key, {'return', 'q'}))
@@ -125,8 +125,7 @@ function UR_TeleopDemos(nEpisodes)
                 pics(end + 1, :) = [n, p, rig.gripper]; %#ok<AGROW>
                 imwrite(img, fullfile(tmp, sprintf('frame_%02d.png', size(pics, 1))));
             end
-            figure(fig); imshow(img);
-            title(sprintf('episode %d, step %d   [Enter saves, Backspace again, q stops]', e, n)); drawnow;
+            show(fig, img, sprintf('episode %d, step %d   [Enter saves, Backspace again, q stops]', e, n));
             if n >= maxSteps
                 fprintf('  %d steps reached. This episode is thrown away.\n', maxSteps);
                 outcome = 'again';
@@ -135,7 +134,7 @@ function UR_TeleopDemos(nEpisodes)
 
             key = next_key(fig);
             len = s.step;
-            if getappdata(fig, 'shift'), len = fine; end
+            if ishandle(fig) && getappdata(fig, 'shift'), len = fine; end
             d = [0 0 0];
             g = rig.gripper;
             switch key
@@ -237,4 +236,10 @@ end
 
 function w = yesno(tf)
     if tf, w = 'yes'; else, w = 'NO'; end
+end
+
+function show(fig, img, txt)
+%SHOW  Draw the picture in the figure window, if the window is still open.
+    if ~ishandle(fig), return; end
+    figure(fig); imshow(img); title(txt); drawnow;
 end

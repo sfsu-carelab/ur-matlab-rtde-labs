@@ -4,7 +4,7 @@ lab6_finetune.py - fine-tune Octo's action head on your recorded demonstrations.
     python lab6_finetune.py --octo <octo-base folder> --demos <demo folder> --out my_head.npz
 
 What it does, in order:
-  1. reads every episode folder (ep_001, ep_002, ...) written by UR_RecordDemos;
+  1. reads every episode folder (ep_001, ep_002, ...) written by UR_TeleopDemos or UR_RecordDemos;
   2. keeps some episodes aside for validation (they are never trained on);
   3. runs the pretrained transformer once per picture and stores its readout vector
      (the slow part, about half a second per picture, done once per episode and cached);

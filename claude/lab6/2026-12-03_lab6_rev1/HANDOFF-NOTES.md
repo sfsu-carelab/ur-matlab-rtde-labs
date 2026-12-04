@@ -55,7 +55,7 @@ call), and `lab6_setup_python`. The sections below were written before this upda
   yes before any motion, step clamp `s.max_step`, the box, q to stop.
 
 ## 2. Files
-Lab folder `labs/lab6-language-directed-pick` (all new): `lab6_settings.m`, `Lab6Rig.m`
+Lab folder `labs/lab6-vla-fine-tuning` (all new): `lab6_settings.m`, `Lab6Rig.m`
 (robot + camera, or the simulator, behind one interface; motion code ported from the 11-19
 prototype), `UR_RunPolicy.m`, `UR_RecordDemos.m`, `UR_FineTune.m`, `UR_Where.m`, `lab6_view.m`,
 `test_lab6_offline.m`, `lab6_setup_python.m`, `lab6_teacher.m`, `lab6_goals.m`,
@@ -129,10 +129,10 @@ Times on the Mac: transformer 0.4 s per picture copy (about 25 s per episode), h
 
 ## 7. Not done
 - Paper feedback form (docx) for Lab 6. The Qualtrics import file exists
-  (`assessment/qualtrics/Qualtrics Import - Lab 6 Feedback.txt`, four objectives 1:1 with the manual).
+  (`feedback-forms/qualtrics/Qualtrics Import - Lab 6 Feedback.txt`, four objectives 1:1 with the manual).
 - Smoke test and RUNBOOK still describe the Gemini Lab 6.
 - The lab folder is still called `lab6-language-directed-pick` and the manual file
-  "Lab 6 - Language-Directed Pick and Place"; the title inside is "Fine-Tuning a
+  "Lab 6 - Fine-Tuning a VLA Policy"; the title inside is "Fine-Tuning a
   Vision-Language-Action Policy for Pick and Place". Rename if Ryan wants.
 
 ## 8. Mac environment (not in git, not in Box)
@@ -154,3 +154,33 @@ disk was free at the end; `~/vla-octo-mac/assets` (59 MB) is unused and can be d
 - UNVERIFIED in the manual: "20 careful keyboard demonstrations ... more than half of the
   trials" (Appendix A). Evidence is 10 scripted-keypress episodes (4/6). Nothing about teleop
   has run on the robot; key directions and timing are unknown there.
+
+## Update 2026-12-04 (afternoon): end-to-end student run in MATLAB, and the repository layout
+
+Run on the Mac (R2026b, simulated station, Python from `lab6_setup_python`), every task in manual
+order, keys pressed by a scripted "student" (random X-first or Y-first order, in 30 percent of
+the episodes a stop beside the block that is then corrected):
+
+| Set | Trials at the Table A1 spots |
+|---|---|
+| pretrained | 0 of 3 |
+| 20 keyboard episodes (+1 scripted episode left in by a test) | 9 of 10 |
+| first 5 of them | 1 of 5 |
+| 40 keyboard episodes (+1 scripted) | 7 of 10 |
+| 21 keyboard episodes of which one was junk (wandering, block not moved) | 3 of 10 |
+| 20 scripted episodes (`UR_RecordDemos`) | 4 of 5 |
+
+- Readout pass: about 1.6 s per picture on the Mac CPU; a keyboard episode has about 19 pictures,
+  so 20 episodes take about 10 minutes, plus 85 s of training.
+- BUG FIXED: closing Figure 1 during a run stopped `UR_RunPolicy` with "Value must be a handle"
+  in the middle of the loop. `UR_RunPolicy`, `UR_RecordDemos` and `UR_TeleopDemos` now treat a
+  closed window like q (local function `show`).
+- CHANGED, untested on the robot: `Lab6Rig.moveThrough` single-waypoint time (see checklist 6).
+- Wording: scripted-teacher mentions in comments and messages now name `UR_TeleopDemos` first.
+- Known and left: `runs/.../steps.csv` logs the commanded position of step 2 of a picture, not
+  the Z-clamped one, so Z values below `s.grasp_z` can appear in the log.
+- The manual was exported to PDF through Word and read page by page (17 pages): layout fine.
+  Cosmetic: text slightly outside two boxes of Figure 1, crowded labels in Figure 5a.
+- Repository reorganised: `labs/`, `feedback-forms/`, `claude/` only. Lab 6 folder is now
+  `labs/lab6-vla-fine-tuning`, the manual `Lab 6 - Fine-Tuning a VLA Policy.docx`. The smoke
+  test and its runbook were deleted at Ryan's request.

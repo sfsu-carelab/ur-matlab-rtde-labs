@@ -71,7 +71,7 @@ function UR_RunPolicy(head)
     fig = figure(1); clf;
     setappdata(fig, 'key', '');
     set(fig, 'KeyPressFcn', @(~, e) setappdata(fig, 'key', e.Key));
-    fprintf('  Running. Click the figure window and press q to stop after the current picture.\n');
+    fprintf('  Running. Click the figure window and press q to stop after the current picture. Closing the window also stops the run.\n');
 
     n = s.exec_steps;
     quiet = 0;                                   % pictures in a row with almost no motion
@@ -98,17 +98,16 @@ function UR_RunPolicy(head)
                 D(j, :) = D(j, :) * (s.max_step / len);
             end
         end
-        figure(fig); imshow(img);
-        title(sprintf('picture %d   motion [%+.0f %+.0f %+.0f] mm   gripper %s   [q stops]', ...
-            k, 1000 * sum(D, 1), openclose(G(end)))); drawnow;
+        show(fig, img, sprintf('picture %d   motion [%+.0f %+.0f %+.0f] mm   gripper %s   [q stops]', ...
+            k, 1000 * sum(D, 1), openclose(G(end))));
         imwrite(img, fullfile(runDir, sprintf('frame_%02d.png', k)));
         fprintf('  picture %2d  (%.1f s)', k, tPolicy);
         for j = 1:n
             fprintf('   step %d: [%+5.1f %+5.1f %+5.1f] mm %s', j, 1000 * D(j, :), openclose(G(j)));
         end
         fprintf('\n');
-        if strcmp(getappdata(fig, 'key'), 'q')
-            reason = 'stopped by the user (q in the figure window)';
+        if ~ishandle(fig) || strcmp(getappdata(fig, 'key'), 'q')
+            reason = 'stopped by the user (q in the figure window, or the window was closed)';
             break
         end
 
@@ -141,7 +140,7 @@ function UR_RunPolicy(head)
     if rig.isSim
         fprintf('  Simulated block in the square: %s\n', yesno(rig.simCubeOnTarget()));
         img = rig.picture();
-        figure(fig); imshow(img); title('after the run'); drawnow;
+        show(fig, img, 'after the run');
         imwrite(img, fullfile(runDir, 'after.png'));
     end
     fprintf('  Pictures and steps of this run: %s\n', runDir);
@@ -163,4 +162,10 @@ end
 
 function w = yesno(tf)
     if tf, w = 'yes'; else, w = 'NO'; end
+end
+
+function show(fig, img, txt)
+%SHOW  Draw the picture in the figure window, if the window is still open.
+    if ~ishandle(fig), return; end
+    figure(fig); imshow(img); title(txt); drawnow;
 end

@@ -16,14 +16,14 @@ anything on Windows. Block 2 repeats the simulated run on PC 17 for that reason.
 - [ ] White sheet taped flat in front of the robot. One 4 cm block (red), marker, ruler.
 
 ## 1. Files and Python (15 min)
-- [ ] `git pull` on PC 17. `labs/lab6-language-directed-pick` has 16 `.m` files, 3 `.py`
+- [ ] `git pull` on PC 17. `labs/lab6-vla-fine-tuning` has 16 `.m` files, 3 `.py`
       files and one `.script`. The Gemini files are gone from it (now under
-      `test-logs/2026-11-16_lab6_vla/gemini_lab6_code`).
+      `claude/lab6/2026-11-16_lab6_vla/gemini_lab6_code`).
 - [ ] The vla-octo Python lacks two packages the lab needs. In a terminal:
       `C:\Users\924414657\vla-octo\win64\python\python.exe -m pip install mujoco pillow`
       (pillow is probably there already). This is what `lab6_setup_python` would install;
       do NOT run the full installer on PC 17 unless you want to test it (block 8).
-- [ ] Open the manual `Lab 6 - Language-Directed Pick and Place.docx` in Word and page
+- [ ] Open the manual `Lab 6 - Fine-Tuning a VLA Policy.docx` in Word and page
       through it: 6 figures, 7 tables (1 to 6 and A1), every numbered list restarts at 1,
       no stray formatting. It was never opened in Word (Word on the Mac did not answer).
 
@@ -44,7 +44,7 @@ anything on Windows. Block 2 repeats the simulated run on PC 17 for that reason.
 - [ ] Set `s.useSim = false`. Delete `demos`, `heads`, `runs`.
 
 ## 3. Server script (10 min)
-- [ ] Load `labs/lab6-language-directed-pick/URServerScript_Robotiq2F_PolyScopeX.script` into
+- [ ] Load `labs/lab6-vla-fine-tuning/URServerScript_Robotiq2F_PolyScopeX.script` into
       the Script Code node. It is the Lab 5 script plus `resetTrajectoryParameters()` before
       `while executingCurrentTask:` (line 306). Press Play: it must compile and turn Green.
       If it does not compile, go back to the Lab 5 script and remove the second bullet of
@@ -71,15 +71,20 @@ anything on Windows. Block 2 repeats the simulated run on PC 17 for that reason.
 - [ ] Note seconds per picture (manual says "about one second" after the first two).
 
 ## 6. Task 4, keyboard recording (60 min, ROBOT MOVES ON KEY PRESSES)
-- [ ] This is now the PRIMARY route in the manual (decided 12-04). `UR_TeleopDemos` has run
-      only on the simulated station: 10 scripted-keypress episodes gave 4 of 6 placements;
-      Ryan's 3 hand-driven episodes gave 0 of 5 (too few).
-- [ ] `UR_TeleopDemos(2)` first. Do the keys match what you see? Up = +X (away from the base),
+- [ ] PRIMARY route in the manual. `UR_TeleopDemos` has run only on the simulated station.
+      Simulation, scripted "student" with human-like variation: 20 episodes gave 9 of 10,
+      40 gave 7 of 10, 5 gave 1 of 5; one saved junk episode in a set of 21 gave 3 of 10.
+- [ ] FIRST, check the speed of one key press. `Lab6Rig.moveThrough` now schedules a short
+      single move for max(0.5 s, distance / 4 cm/s), 1.5 s at most (changed 12-04, UNTESTED on
+      the robot; before, every key press was scheduled for 1.5 s, about 6 s at a 25% slider).
+      One 2 cm key press should take about 2 s at 25%. This also shortens the single-waypoint
+      moves of the policy and of `UR_RecordDemos`. To go back: replace `tMove` by
+      `rig.singleMoveTime` in `Lab6Rig.m`.
+- [ ] `UR_TeleopDemos(2)`. Do the keys match what you see? Up = +X (away from the base),
       left = +Y, w/s = up/down, space = gripper, Enter = save, Backspace = again, q = stop,
       Shift = 5 mm. Is the "put the block, press Enter" prompt clear, and is a hand ever in
-      the workspace when the robot moves?
-- [ ] TIME one key step (one short blended move) and one episode (about 40 key presses).
-      The manual gives no time for Task 4 yet.
+      the workspace when the robot moves? Closing Figure 1 must stop the script cleanly.
+- [ ] TIME one episode (about 35 to 40 key presses). The manual gives no time for Task 4 yet.
 - [ ] Then `UR_TeleopDemos(10)` twice, to 20 episodes, spread over the pick area.
 
 ## 6b. Backup route: scripted recording (ROBOT MOVES ON ITS OWN)
