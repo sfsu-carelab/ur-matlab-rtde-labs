@@ -45,8 +45,7 @@ claude/               development logs and notes (not needed to teach the labs)
 ```
 
 Every lab folder is self-contained: the student manual (`Lab N - <title>.docx`) and every
-file a student needs to run the lab. Labs 3 and 4 also have an `instructor/` folder with the
-script that rebuilds their `.p` file.
+file a student needs to run the lab.
 
 Two lab folders hold more:
 
