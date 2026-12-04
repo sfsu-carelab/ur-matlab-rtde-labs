@@ -23,7 +23,7 @@ function UR_Where()
     fprintf('  Flange position (m):  X = %.4f   Y = %.4f   Z = %.4f\n', pose(4:6));
     fprintf('  Tool is %.1f degrees away from pointing straight down.', tilt);
     if tilt > 2
-        fprintf('  (More than 2 degrees: use a Ready position, as in Lab 5.)');
+        fprintf('  (More than 2 degrees: set joint 5 = 90 and joints 2 + 3 + 4 = -270.)');
     end
     fprintf('\n\n  Lines to copy, whichever one this pose is for:\n');
     fprintf('    s.start_pose = [%s];\n', strjoin(compose('%.2f', q), ' '));
