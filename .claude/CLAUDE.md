@@ -36,6 +36,8 @@ Folder layout (reorganised 2026-12-04). The repository holds only three things:
   that covered several labs (2026-10-28, 2026-11-04).
 Removed on 2026-12-04 at Ryan's request: `UR_HardwareSmokeTest.m` and its RUNBOOK (git history
 has them). No smoke tests or other development tooling outside `.claude/notes/`.
+
+Some material lives in the working tree on
 the lab PC and in Box but is gitignored so it never reaches the public mirror: every
 `archive/` folder, `*_Rev<n>.docx` and `.pdf` old manual revisions, the Lab 3 answer key
 `UR_FK_Lab_KEY.m`, `test_all_models.m`, `run_self_tests.m`, the Lab 4 `check_waypoints.m` and its test, and the instructor solutions
