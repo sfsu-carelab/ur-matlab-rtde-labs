@@ -82,6 +82,15 @@ anything on Windows. Block 2 repeats the simulated run on PC 17 for that reason.
       hover height or above.
 - [ ] Then `UR_RecordDemos(10)` twice more, to 20 good episodes. Delete failed ones.
 
+## 6b. Keyboard teleop recording (added 12-04, ROBOT MOVES ON KEY PRESSES)
+- [ ] `UR_TeleopDemos(2)`: the student drives the gripper with the keyboard instead of the
+      scripted teacher. Run in simulation only so far (10 episodes, scripted key presses,
+      then 4 of 6 fine-tuned runs placed the block). NOT in the manual yet.
+- [ ] Do the arrow keys match what you see? Up = +X (away from the base), left = +Y,
+      w/s = up/down, space = gripper, Enter = save, Backspace = again, q = stop, Shift = 5 mm.
+- [ ] Time per key step (one short blended move each) and per episode (about 40 key presses).
+- [ ] Decide: teleop replaces `UR_RecordDemos` in Task 4, or both stay. Then the manual changes.
+
 ## 7. Tasks 5 to 7 (45 min)
 - [ ] `UR_FineTune('head_20')`: note the time of each part and the final values.
       Simulation gave a position error of about 2 mm and gripper agreement above 95 percent.
