@@ -224,10 +224,14 @@ Open, for Ryan: reviewers estimate 150 to 200 minutes for the lab (20 demonstrat
 ## Update 2026-12-04 (evening): typed task sentence, random simulated block
 
 - Ryan: students TYPE the task sentence in the Command Window instead of editing the settings
-  file. New helper `lab6_ask_task.m`, called by `UR_RunPolicy`, `UR_TeleopDemos` and
-  `UR_RecordDemos`: the first time it insists on a typed sentence (the suggestion shown is
-  `s.task`), stores it in `task_sentence.txt` (gitignored) and afterwards Enter repeats it.
-  Consequence for batch runs: one more `input()` before the typed yes.
+  file, and the design must survive careless students. `lab6_ask_task.m` asks ONCE (first script
+  that needs it, normally `UR_RunPolicy('pretrained')` in Task 3): rejects fewer than 3 words (a
+  stray "yes"), echoes the sentence, wants y to keep it, stores it in `task_sentence.txt`
+  (gitignored). After that nothing asks. The recorders reuse the sentence of the episodes already
+  in the demo folder; `UR_FineTune` writes `heads/<name>_task.txt` and `UR_RunPolicy('<name>')`
+  runs with it; heads from before this change have no such file and fall back to the typed
+  sentence. `UR_RunPolicy(head, 'sentence')` overrides for one run and stores nothing.
+  Batch runs: a first run needs the sentence and `y` before the typed yes.
 - Ryan: on the simulated station `UR_RunPolicy` no longer asks for X and Y; the block goes to a
   random spot in the pick area. Table A1 is gone from the manual.
 Both tested on the simulated station on the Mac only.

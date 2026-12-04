@@ -61,6 +61,10 @@ function UR_FineTune(name, nEpisodes, trainSteps)
         return
     end
 
+    ep = dir(fullfile(demoDir, 'ep_*'));     % the head is run with the sentence of its demonstrations
+    ep = ep([ep.isdir]);
+    copyfile(fullfile(demoDir, ep(1).name, 'task.txt'), fullfile(here, 'heads', [name '_task.txt']));
+
     L = readmatrix(fullfile(here, 'heads', [name '_log.csv']), 'NumHeaderLines', 1);
     figure(3); clf;
     subplot(1, 2, 1);

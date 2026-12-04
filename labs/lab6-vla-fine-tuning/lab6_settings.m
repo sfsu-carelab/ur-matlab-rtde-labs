@@ -46,9 +46,10 @@ function s = lab6_settings()
     %% ====================================================================
     %  THE TASK
     %  ====================================================================
-    %  The scripts ask you to TYPE the task sentence in the Command Window. This
-    %  line is only the suggestion that they show. Your sentence goes to the
-    %  policy with every picture, and it is stored with every demonstration.
+    %  You TYPE the task sentence in the Command Window, once, the first time a
+    %  script needs it. This line is only the suggestion that is shown then.
+    %  Your sentence goes to the policy with every picture, and it is stored
+    %  with every demonstration.
     s.task = 'pick up the red block and put it in the square';
 
 

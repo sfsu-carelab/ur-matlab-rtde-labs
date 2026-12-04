@@ -50,7 +50,7 @@ function UR_RecordDemos(nEpisodes)
     rig = Lab6Rig(s);
     fprintf('\n  %d demonstrations will be recorded as episodes %d to %d in the folder %s.\n', ...
         nEpisodes, first, first + nEpisodes - 1, s.demoFolder);
-    s.task = lab6_ask_task(s);               % you type the sentence; Enter repeats the last one
+    s.task = lab6_ask_task(s, demoDir);      % typed once; later demonstrations get the same sentence
     if rig.isSim
         rig.simPlaceCube(s.target_xy);
     else

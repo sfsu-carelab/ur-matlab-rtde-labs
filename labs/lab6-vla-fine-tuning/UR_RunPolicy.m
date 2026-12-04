@@ -1,10 +1,16 @@
-function UR_RunPolicy(head)
+function UR_RunPolicy(head, task)
 %UR_RUNPOLICY  Let the Octo policy control the robot: picture in, motion out, repeat.
 %
 %   UR_RunPolicy('pretrained')    Octo as it was downloaded
 %   UR_RunPolicy('my_head')       Octo with the action head that UR_FineTune('my_head') wrote
 %
+%   UR_RunPolicy('my_head', 'pick up the blue block and put it in the square')
+%                                 the same, with another sentence for this one run
+%
 %   INPUT:  head - 'pretrained', or the name that you gave to UR_FineTune
+%           task - optional: a task sentence for this run only. Without it the
+%                  pretrained policy gets the sentence that you typed the first
+%                  time, and a fine-tuned head the sentence of its demonstrations.
 %   OUTPUT: none. Every run is saved in a new folder runs/run_<date>_<time>
 %           with the pictures that the policy saw and a table steps.csv.
 %
@@ -33,7 +39,16 @@ function UR_RunPolicy(head)
 
     policy = lab6_load_policy(s, head);
     rig = Lab6Rig(s);
-    s.task = lab6_ask_task(s);               % you type the sentence; Enter repeats the last one
+    headTask = fullfile(here, 'heads', [char(head) '_task.txt']);
+    if nargin > 1 && ~isempty(task)          % a sentence for this run only
+        s.task = strtrim(char(task));
+        fprintf('  Task for this run only: "%s"\n', s.task);
+    elseif isfile(headTask)                  % a fine-tuned head runs with the sentence of its demonstrations
+        s.task = strtrim(fileread(headTask));
+        fprintf('  Task (the sentence of the demonstrations of %s): "%s"\n', char(head), s.task);
+    else
+        s.task = lab6_ask_task(s);           % typed once and then remembered
+    end
 
     if rig.isSim
         a = s.pick_area;
