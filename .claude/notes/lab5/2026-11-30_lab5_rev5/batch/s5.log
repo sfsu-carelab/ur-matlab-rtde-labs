@@ -1,5 +1,0 @@
-[15:11:09] joints [-3.21, -131.61, -86.91, -49.1, 92.3, 181.25]  flange X 0.4098 Y -0.1506 Z 0.1127  server: Succeeded
---- move_to_joints to Ready with the program stopped ---
-move_to_joints -> 0 after 5.4 s
-joints now [-3.2, -131.6, -86.9, -49.1, 92.3, 181.2]  server: Succeeded
-NOW: Ryan presses Play, hand on the e-stop, and reports whether the robot moves.
