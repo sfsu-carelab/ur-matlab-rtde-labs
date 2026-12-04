@@ -37,11 +37,7 @@ function UR_RunPolicy(head)
 
     if rig.isSim
         a = s.pick_area;
-        r = strtrim(input('  Where is the block? Type X and Y in meters (for example 0.36 -0.08), or press Enter for a random spot: ', 's'));
-        xy = sscanf(r, '%f')';
-        if numel(xy) ~= 2
-            xy = [a(1) + rand * (a(2) - a(1)), a(3) + rand * (a(4) - a(3))];
-        end
+        xy = [a(1) + rand * (a(2) - a(1)), a(3) + rand * (a(4) - a(3))];   % a random spot in the pick area
         rig.simPlaceCube(xy);
         fprintf('  The simulated block is at X = %.3f, Y = %.3f m.\n', xy);
     else
