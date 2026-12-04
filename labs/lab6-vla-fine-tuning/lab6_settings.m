@@ -46,8 +46,9 @@ function s = lab6_settings()
     %% ====================================================================
     %  THE TASK
     %  ====================================================================
-    %  One short sentence. It goes to the policy with every picture, and it is
-    %  stored with every demonstration that you record.
+    %  The scripts ask you to TYPE the task sentence in the Command Window. This
+    %  line is only the suggestion that they show. Your sentence goes to the
+    %  policy with every picture, and it is stored with every demonstration.
     s.task = 'pick up the red block and put it in the square';
 
 

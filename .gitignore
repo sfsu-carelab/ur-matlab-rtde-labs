@@ -26,3 +26,4 @@ labs/lab6-vla-fine-tuning/demos*/
 labs/lab6-vla-fine-tuning/heads/
 labs/lab6-vla-fine-tuning/runs/
 readout_cache.npz
+labs/lab6-vla-fine-tuning/task_sentence.txt

@@ -55,7 +55,7 @@ function UR_TeleopDemos(nEpisodes)
     rig = Lab6Rig(s);
     fprintf('\n  %d demonstrations will be recorded as episodes %d to %d in the folder %s.\n', ...
         nEpisodes, first, first + nEpisodes - 1, s.demoFolder);
-    fprintf('  Task: "%s"\n', s.task);
+    s.task = lab6_ask_task(s);               % you type the sentence; Enter repeats the last one
     if ~rig.isSim
         fprintf('\n  WARNING: the robot moves when you press a key in the figure window.\n');
         fprintf('  Keep everyone out of reach of the arm. Speed slider at 25%%. Keep your hand near the e-stop.\n');

@@ -10,7 +10,7 @@ function UR_RunPolicy(head)
 %
 %   The loop, once per picture:
 %     1. take a picture and cut out the square part that the policy sees;
-%     2. give the picture and the sentence s.task to the policy, which answers
+%     2. give the picture and your task sentence to the policy, which answers
 %        with the next four steps (position change and gripper command);
 %     3. carry out the first s.exec_steps of them with lab6_execute, which
 %        keeps the flange inside the allowed box;
@@ -33,7 +33,7 @@ function UR_RunPolicy(head)
 
     policy = lab6_load_policy(s, head);
     rig = Lab6Rig(s);
-    fprintf('  Task: "%s"\n', s.task);
+    s.task = lab6_ask_task(s);               % you type the sentence; Enter repeats the last one
 
     if rig.isSim
         a = s.pick_area;

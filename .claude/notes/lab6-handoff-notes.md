@@ -220,3 +220,14 @@ height. No step." Tested on the simulated station only. CHECK ON THE ROBOT in ch
 Open, for Ryan: reviewers estimate 150 to 200 minutes for the lab (20 demonstrations are 45 to
 60 of them); the size of the white sheet is not stated (pick area plus square span about
 28 cm); Figure 2 shows no square and no dots; who remounts the camera for Lab 6.
+
+## Update 2026-12-04 (evening): typed task sentence, random simulated block
+
+- Ryan: students TYPE the task sentence in the Command Window instead of editing the settings
+  file. New helper `lab6_ask_task.m`, called by `UR_RunPolicy`, `UR_TeleopDemos` and
+  `UR_RecordDemos`: the first time it insists on a typed sentence (the suggestion shown is
+  `s.task`), stores it in `task_sentence.txt` (gitignored) and afterwards Enter repeats it.
+  Consequence for batch runs: one more `input()` before the typed yes.
+- Ryan: on the simulated station `UR_RunPolicy` no longer asks for X and Y; the block goes to a
+  random spot in the pick area. Table A1 is gone from the manual.
+Both tested on the simulated station on the Mac only.
