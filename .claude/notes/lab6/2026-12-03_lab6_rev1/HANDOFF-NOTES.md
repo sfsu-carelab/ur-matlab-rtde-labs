@@ -181,6 +181,6 @@ the episodes a stop beside the block that is then corrected):
   the Z-clamped one, so Z values below `s.grasp_z` can appear in the log.
 - The manual was exported to PDF through Word and read page by page (17 pages): layout fine.
   Cosmetic: text slightly outside two boxes of Figure 1, crowded labels in Figure 5a.
-- Repository reorganised: `labs/`, `feedback-forms/`, `claude/` only. Lab 6 folder is now
+- Repository reorganised: `labs/`, `feedback-forms/`, `.claude/notes/` only. Lab 6 folder is now
   `labs/lab6-vla-fine-tuning`, the manual `Lab 6 - Fine-Tuning a VLA Policy.docx`. The smoke
   test and its runbook were deleted at Ryan's request.

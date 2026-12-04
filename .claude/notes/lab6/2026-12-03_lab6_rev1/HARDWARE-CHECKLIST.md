@@ -18,7 +18,7 @@ anything on Windows. Block 2 repeats the simulated run on PC 17 for that reason.
 ## 1. Files and Python (15 min)
 - [ ] `git pull` on PC 17. `labs/lab6-vla-fine-tuning` has 16 `.m` files, 3 `.py`
       files and one `.script`. The Gemini files are gone from it (now under
-      `claude/lab6/2026-11-16_lab6_vla/gemini_lab6_code`).
+      `.claude/notes/lab6/2026-11-16_lab6_vla/gemini_lab6_code`).
 - [ ] The vla-octo Python lacks two packages the lab needs. In a terminal:
       `C:\Users\924414657\vla-octo\win64\python\python.exe -m pip install mujoco pillow`
       (pillow is probably there already). This is what `lab6_setup_python` would install;

@@ -24,9 +24,9 @@ arguments
     opts.MaxY     (1,1) double  =  0.06  % back wall on +y: no link point beyond this
 end
 
-% this file lives in <repo>/claude/lab3/
+% this file lives in <repo>/.claude/notes/lab3/
 here = fileparts(mfilename('fullpath'));
-addpath(fullfile(fileparts(fileparts(here)), 'labs', 'lab3-forward-kinematics'));
+addpath(fullfile(fileparts(fileparts(fileparts(here))), 'labs', 'lab3-forward-kinematics'));
 logDir = fullfile(here, ...
                   [char(datetime('now', 'Format', 'yyyy-MM-dd_HHmmss')) '_lab3_task4']);
 

@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage as ndi
 
 ROOT = sys.argv[1]
-SRC = ROOT + '/claude/cross-lab/2026-11-04_PC17_session/exp_probe_30.png'
+SRC = ROOT + '/.claude/notes/cross-lab/2026-11-04_PC17_session/exp_probe_30.png'
 OUT = ROOT + '/labs/lab5-vision-guided-pick/offline_pictures'
 SHEET = sys.argv[2] if len(sys.argv) > 2 else None
 
