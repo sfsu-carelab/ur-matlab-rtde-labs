@@ -16,8 +16,9 @@ function UR_Where()
     rig = Lab6Rig(s, false);
     q = rig.readJoints();
     pose = rig.readPose();
-    R = eul2rotm(pose(1:3));                     % ZYX angles, as readCartesianPose returns them
-    tilt = acosd(max(-1, min(1, -R(3, 3))));     % angle between the tool axis and straight down
+    % pose(1:3) are ZYX angles, as readCartesianPose returns them. The Z component of the
+    % tool axis is cos(thetay)*cos(thetax); it is -1 when the tool points straight down.
+    tilt = acosd(max(-1, min(1, -cos(pose(2)) * cos(pose(3)))));
     fprintf('\n  Joint angles (deg):   [%s]\n', strjoin(compose('%.2f', q), ' '));
     fprintf('  Flange position (m):  X = %.4f   Y = %.4f   Z = %.4f\n', pose(4:6));
     fprintf('  Tool is %.1f degrees away from pointing straight down.', tilt);

@@ -1,9 +1,9 @@
 # Lab 6 Rev1: hardware check, 2026-12-04
 
 Work through it in order. Blocks 1 to 3 need no robot motion. Budget about 3.5 hours.
-NOTHING in the Lab 6 folder has been through MATLAB: the Mac has no MATLAB. The Python side
-(policy, fine-tuning, simulated station) ran end to end on the Mac. Expect small MATLAB
-errors in block 2 and fix them there before touching the robot.
+The MATLAB code was linted and run end to end on the SIMULATED station on the Mac (R2026b,
+evening of 12-03). What has never run is the robot and camera half of `Lab6Rig.m`, and
+anything on Windows. Block 2 repeats the simulated run on PC 17 for that reason.
 
 ## 0. Camera mount (do this first)
 - [ ] The camera has been bird's-eye for Lab 5 since 2026-11-30. Lab 6 needs it back

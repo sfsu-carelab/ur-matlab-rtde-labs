@@ -126,7 +126,7 @@ function UR_RunPolicy(head)
         end
 
         % ---- 4. has the policy stopped moving? -----------------------------------------
-        if norm(sum(D, 1)) < 0.003 && rig.gripper == gripperBefore
+        if norm(sum(D, 1)) < 0.006 && rig.gripper == gripperBefore      % under 6 mm in total: standing still
             quiet = quiet + 1;
         else
             quiet = 0;

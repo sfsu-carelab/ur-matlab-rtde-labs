@@ -12,6 +12,28 @@ Mac, driven by `sim_lab.py` (in this folder), which is a line-by-line Python mir
 before the code ran on hardware, against the working order in CLAUDE.md, because Ryan asked
 for the lab to be ready for the hardware day; its times and expectations are estimates.
 
+## 0. UPDATE, same evening: MATLAB was installed on the Mac and the code ran
+Ryan installed MATLAB R2026b (base MATLAB only, no toolboxes) at about 18:30. With it:
+- `checkcode` on all 16 `.m` files: no messages.
+- `test_lab6_offline`: ALL OFFLINE LAB 6 TESTS PASS.
+- The whole student workflow on the simulated station, from `matlab -batch` (typed prompts
+  answered by a test-only `input.m` on the path): `lab6_view`, `UR_Where`,
+  `UR_RecordDemos(10)` (10 of 10 in the square, 21 s), `UR_FineTune('sim_test')` (5.5 min the
+  first time, 87 s with cached readouts; Figure 3 drawn), `UR_RunPolicy('sim_test')` six runs:
+  5 in the square, twice; `UR_RunPolicy('pretrained')`: ended at the box, block not moved.
+- Three changes came out of it: (1) `lab6_python.m` restarted Python, and so killed the
+  simulator object, when `pyenv` reported the interpreter under another path than
+  `s.pythonExe` (a link); it now remembers the path it started. (2) `UR_Where.m` no longer
+  calls `eul2rotm`, so the simulated station needs no toolbox. (3) `UR_RunPolicy.m` counts a
+  picture as standing still below 6 mm of total motion (was 3 mm): runs now end a few
+  pictures after the block is released instead of at 40 pictures.
+- On this Mac `~/Documents/MATLAB/plot.m` shadows `plot`; the test ran with `rmpath(userpath)`.
+- For the Mac test, `~/vla-octo` is a link to `~/vla-octo-mac`, and `maca64/python` in it a
+  link to the venv, so that the default `s.pythonExe` resolves.
+STILL NEVER RUN: everything behind `s.useSim = false` (urRTDEClient, the camera, the blended
+moves, the gripper), the Windows side (pyenv and MuJoCo rendering on PC 17, the `system()`
+call), and `lab6_setup_python`. The sections below were written before this update.
+
 ## 1. The design, and why
 - Zero-shot Octo on 2026-11-19 reached the cube and drifted; fine-tuning was the identified fix.
 - Full fine-tuning of 93 M weights is hours on a lab CPU. Instead ONLY the action head is
