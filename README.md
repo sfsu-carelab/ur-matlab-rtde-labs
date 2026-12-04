@@ -41,7 +41,7 @@ feedback-forms/
   paper-forms/        printable per-lab feedback questionnaires + end-of-series survey
   qualtrics/          the same instruments as Qualtrics import files (Advanced Format .txt);
                       the accessible/ variants use no matrix questions (WCAG friendly)
-.claude/              development notes and logs, not needed to teach the labs
+.claude/              development notes for the lab in progress, not needed to teach the labs
 ```
 
 Every lab folder is self-contained: the student manual (`Lab N - <title>.docx`) and every
