@@ -200,3 +200,23 @@ To rebuild the Lab 6 manual (needs Python with lxml, and the Lab 5 Rev5 manual a
     python build_lab6_rev1.py "../../../labs/lab5-vision-guided-pick/Lab 5 - Vision-Guided Pick and Place_Rev5.docx" figures "../../../labs/lab6-vla-fine-tuning/Lab 6 - Fine-Tuning a VLA Policy_Rev1.docx"
 
 then copy the result over the unsuffixed `Lab 6 - Fine-Tuning a VLA Policy.docx`.
+
+## Update 2026-12-04 (late): two rounds of simulated-student review of the manual
+
+Six reviewers (agents) read the manual; changes are in `lab6-manual/build_lab6_rev1.py`.
+Background cut from about 1600 to about 600 words; loss, validation and overfitting moved into
+Task 5; demonstration rules and the key table moved into Part 3; Task 2 split into single
+actions; Table 1 (file list) removed, so the tables are now 1 station values, 2 pretrained runs,
+3 keys, 4 training numbers, 5 fine-tuning results, 6 ten trials, 7 five spots (the comments in
+`lab6_settings.m` say Table 1 accordingly). No references to other labs remain (Ryan). The
+scripted recorder is mentioned only in the last paragraph of Appendix A (Ryan).
+
+Code change found by the review, `UR_TeleopDemos.m`: at the height limit the message "lowest
+allowed height" almost never printed, because the measured Z is never exactly at the limit, and
+every further press of s was saved as a step of a fraction of a millimeter. A clamped step
+shorter than 2 mm is now refused with "The gripper is at the lowest (or highest) allowed
+height. No step." Tested on the simulated station only. CHECK ON THE ROBOT in checklist block 6.
+
+Open, for Ryan: reviewers estimate 150 to 200 minutes for the lab (20 demonstrations are 45 to
+60 of them); the size of the white sheet is not stated (pick area plus square span about
+28 cm); Figure 2 shows no square and no dots; who remounts the camera for Lab 6.

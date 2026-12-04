@@ -63,10 +63,10 @@ function s = lab6_settings()
     %              in METERS: [Xmin Xmax Ymin Ymax].
     %  target_xy:  flange X and Y in METERS with the gripper over the center of
     %              the square.
-    s.start_pose = nan(1,6);       % TODO: [J1 J2 J3 J4 J5 J6] in degrees (Table 2)
-    s.grasp_z    = nan;            % TODO: meters (Table 2)
-    s.pick_area  = nan(1,4);       % TODO: [Xmin Xmax Ymin Ymax] in meters (Table 2)
-    s.target_xy  = nan(1,2);       % TODO: [X Y] in meters (Table 2)
+    s.start_pose = nan(1,6);       % TODO: [J1 J2 J3 J4 J5 J6] in degrees (Table 1)
+    s.grasp_z    = nan;            % TODO: meters (Table 1)
+    s.pick_area  = nan(1,4);       % TODO: [Xmin Xmax Ymin Ymax] in meters (Table 1)
+    s.target_xy  = nan(1,2);       % TODO: [X Y] in meters (Table 1)
 
 
     %% ====================================================================

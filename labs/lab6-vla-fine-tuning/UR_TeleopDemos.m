@@ -151,8 +151,12 @@ function UR_TeleopDemos(nEpisodes)
                 otherwise,         continue
             end
             d(3) = min(max(p(3) + d(3), box.z_min), box.z_max) - p(3);     % the same Z limits as lab6_execute
-            if norm(d) < 1e-6 && g == rig.gripper
-                fprintf('  The gripper is at the lowest or highest allowed height. No step.\n');
+            if norm(d) < 0.002 && g == rig.gripper       % nothing left to move: the robot does not resolve less than 2 mm
+                if key == 's'
+                    fprintf('  The gripper is at the lowest allowed height. No step.\n');
+                else
+                    fprintf('  The gripper is at the highest allowed height. No step.\n');
+                end
                 continue
             end
             [~, leftBox] = lab6_execute(rig, box, d, g);
