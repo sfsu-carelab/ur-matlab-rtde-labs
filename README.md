@@ -40,7 +40,8 @@ labs/
 feedback-forms/
   paper-forms/        printable per-lab feedback questionnaires + end-of-series survey
   qualtrics/          the same instruments as Qualtrics import files (Advanced Format .txt);
-                      the accessible/ variants use no matrix questions (WCAG friendly)
+                      the accessible/ variants use no matrix questions (WCAG friendly);
+                      Lab 6 has no accessible variant yet
 .claude/              development notes for the lab in progress, not needed to teach the labs
 ```
 
@@ -86,8 +87,8 @@ Two lab folders hold more:
   the URSim simulator.
 - **Lab 6:** Appendix A of the manual runs the whole lab on a simulated station. Set
   `s.useSim = true` in `lab6_settings.m`; every script then uses a simulated UR3e, gripper,
-  table and camera. This needs MATLAB and the Python install only, no toolboxes, and works on
-  Windows, Linux and macOS.
+  table and camera. This needs MATLAB and the Python install only, no toolboxes. It is
+  written for Windows, Linux and macOS, and has been run on macOS so far.
 
 ## For instructors
 
