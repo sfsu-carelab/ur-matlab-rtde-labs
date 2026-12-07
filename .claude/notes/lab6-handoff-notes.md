@@ -235,3 +235,70 @@ Open, for Ryan: reviewers estimate 150 to 200 minutes for the lab (20 demonstrat
 - Ryan: on the simulated station `UR_RunPolicy` no longer asks for X and Y; the block goes to a
   random spot in the pick area. Table A1 is gone from the manual.
 Both tested on the simulated station on the Mac only.
+
+## Hardware session 2026-12-07, PC 17 (Ryan at the e-stop, batch motion allowed by Ryan this session)
+
+Block 1: `git pull` (80559e2..51f70d8). 18 `.m` files (checklist said 16), 3 `.py`, 1 `.script`.
+`pip install mujoco pillow` into vla-octo: mujoco 3.17.0 (+ glfw, pyopengl, websockets); pillow 12.3.0 was there.
+
+Block 2 (batch, R2024b): `checkcode` 0 messages on all 18 files. `test_lab6_offline`: ALL OFFLINE
+LAB 6 TESTS PASS in 48 s (Octo load 36 s, first pretrained answer 6.5 s). First run on Windows:
+pyenv, the simulator's rendering and the policy call all work.
+
+Camera: remounted Bridge-style, closer to the SimplerEnv pose than on 11-19 (which was steeper).
+Matched against the SimplerEnv Bridge frames (`vla-octo\repo\data\bridge\bridge_real_eval_*.png`)
+with a live overlay viewer (scratchpad, not in the repo); the black bench plays Bridge's wall.
+Square crop kept (4:3 crop to copy Bridge's squash considered, not done). New
+`lab6-camera-view-reference.png` and `figures/fig2_view.png` from this mount (manual not rebuilt yet).
+
+Block 3: Lab 6 server script (with `resetTrajectoryParameters()`) compiles and plays Green.
+The stop-mid-move restart trap is not tested yet.
+
+Station values, found by batch tours with photos at every point (no student Task 2 walk-through):
+- With this mount the 11-19 work area sat top-left, partly outside the crop. Moved the crop to
+  `s.crop = [1 1 720 720]` and the work area toward -Y.
+- `s.start_pose = [-4.83 -108.19 -103.29 -59.07 89.64 175.13]` (flange 0.330 -0.160 0.179),
+  `s.grasp_z = 0.100` (11-19 value, not re-measured), `s.pick_area = [0.26 0.42 -0.25 -0.04]`
+  (16 x 21 cm, larger than the manual's 14 x 12, Ryan), `s.target_xy = [0.34 0.06]` (on the +Y
+  side; a square at -Y 0.32 is too close to the camera).
+- `s.box_margin` 0.03 for this session (was 0.06).
+- E-STOP: a grid-tour move from the start pose to (0.20, -0.30, 0.18) headed for the robot's base
+  mount, and Ryan hit the e-stop. Single-waypoint moves are joint moves, so the path is not
+  straight. Keep X >= 0.26 on the -Y side. With margin 0.06 the allowed box reached X 0.20, Y -0.31.
+- The far -Y corner limits growth away from the robot: the UR3e reaches about 0.49 m.
+These values live in the working copy of `lab6_settings.m` only; reset to NaN before committing.
+
+Block 5, `UR_RunPolicy('pretrained')`, three runs (`runs/run_20261207_1438..1446`): first picture
+8 s, then 0.21 s per picture (the manual says about one second). Not mirrored: +Y moves the gripper
+image-left as in Bridge. The policy goes for the DRAWN SQUARE (dark outline), not the block: run 1
+grabbed in the air at the square and stopped at the box edge; run 2 went to the square, then to the
+block, closed on it and seemed to lift it, then drifted to X 0.45 and stopped at the box edge; run 3
+went to the square (13 pictures, stopped).
+
+Block 6, `UR_TeleopDemos`: works on the robot; Ryan says the keys are right. One episode is about
+35 to 40 key presses and 80 to 100 s. UX trap: at "put the block ... press Enter" the arrow keys
+are silently ignored. Ryan thought the robot was not responding and pressed Ctrl+C. Candidate
+fix (ask Ryan): print "press Enter first" when another key arrives at that prompt.
+
+Block 7, abbreviated (Ryan): `UR_FineTune('head_10')` on 10 keyboard episodes took 195 s in batch
+(readout pass 100 s for 8 new episodes, 3000 steps 80 s). Final: train loss 0.009, val loss
+1.86, position error 10.0 mm, gripper 70% (one validation episode, 15 windows: noisy). Earlier
+`warmup` head (300 steps) proved the Windows `system()` call. `UR_RunPolicy('head_10')` about ten
+runs (`runs/run_20261207_1520..1542`). Ryan: "looks like its pretty close". Six runs end near
+the square (Y 0.03 to 0.08) after many closed-gripper steps; successes were not counted.
+Ryan decided 10 demonstrations validate the lab: no 20-episode set, no 10-trial table today.
+
+Not done: the stop-mid-move restart test of the server-script line, Task 7 (head_5),
+`lab6_setup_python` from scratch, the manual rebuild (new Fig 2, times: about 0.2 s per
+picture, 80 to 100 s per keyboard episode, about 3 min fine-tuning for 10 episodes).
+
+Open for Ryan:
+- Default `s.crop`: this mount needs left = 1 (file ships with 101).
+- `s.box_margin` 0.06 lets the policy reach near the base mount on the -Y side (see the e-stop);
+  0.03 was used today. Make it the default?
+- The manual's pick area (14 x 12 cm) versus today's 16 x 21 cm; the square is now on the +Y side.
+- Fig 2 now matches the mount but still shows no square and no dots; it could be retaken.
+- Ryan's idea: continuous keyboard teleoperation, recording only while moving (Bridge-like,
+  5 Hz). It is plausible with chained short moves and keeps the demo format; prototype in
+  simulation if Ryan wants it.
+- `UR_TeleopDemos`: say "press Enter first" when arrows arrive at the place-the-block prompt.
