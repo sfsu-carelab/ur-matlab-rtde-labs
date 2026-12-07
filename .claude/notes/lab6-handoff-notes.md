@@ -302,3 +302,7 @@ Open for Ryan:
   5 Hz). It is plausible with chained short moves and keeps the demo format; prototype in
   simulation if Ryan wants it.
 - `UR_TeleopDemos`: say "press Enter first" when arrows arrive at the place-the-block prompt.
+
+Defaults changed after the session (Ryan): `lab6_settings.m` `s.crop = [1 1 720 720]` (was 101;
+the simulated-station crop stays 101) and `s.box_margin = 0.03` (was 0.06; the margin is not
+stated in the manual). `make_lab6_figures.py` draws the Fig 2 crop at left = 1; fig2_view.png regenerated.

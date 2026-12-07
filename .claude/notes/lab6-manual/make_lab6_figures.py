@@ -45,7 +45,7 @@ fig.savefig(f"{OUT}/fig1_loop.png", dpi=200, bbox_inches="tight"); plt.close(fig
 
 # ------------------------------------------------------------------ Figure 2: what the policy sees
 real = np.asarray(Image.open(f"{HERE}/../lab6-camera-view-reference.png").convert("RGB"))
-c = [101, 1, 720, 720]
+c = [1, 1, 720, 720]
 fig, axs = plt.subplots(1, 2, figsize=(7.4, 2.9), gridspec_kw={"width_ratios": [1280 / 720, 1]})
 axs[0].imshow(real); axs[0].add_patch(Rectangle((c[0], c[1]), c[2] - 1, c[3] - 2, fill=False, ec="yellow", lw=2))
 axs[0].set_title("(a) camera picture, 1280 x 720, with the crop", fontsize=9); axs[0].axis("off")

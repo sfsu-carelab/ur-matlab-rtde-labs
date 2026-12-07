@@ -77,7 +77,7 @@ function s = lab6_settings()
     %  A square cut out of the 1280 x 720 camera picture: [left top width height]
     %  in pixels. The gripper at the start pose, the pick area and the square
     %  must all be inside it. lab6_view shows it.
-    s.crop = [101 1 720 720];
+    s.crop = [1 1 720 720];
 
 
     %% ====================================================================
@@ -87,7 +87,7 @@ function s = lab6_settings()
     s.n_samples    = 4;        % action samples that are averaged per picture
     s.max_step     = 0.03;     % longest allowed single step, meters
     s.max_pictures = 40;       % a run ends after this many pictures at the latest
-    s.box_margin   = 0.06;     % the arm may leave the pick area and the square by this much, meters
+    s.box_margin   = 0.03;    % the arm may leave the pick area and the square by this much, meters
     s.z_travel     = 0.20;     % the flange may rise this far above grasp_z, meters
 
 
