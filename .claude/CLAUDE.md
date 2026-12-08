@@ -144,7 +144,10 @@ into the manual.
   MATLAB can command it, and the Teach Pendant can move the robot only while it is stopped.
   The stock MathWorks script's gripper functions are stubs; the labs ship the working one.
 - The speed slider stretches a move but not the wait inside a send command, so arrival is
-  confirmed by reading the robot. Students keep the slider at 25 percent in Labs 5 and 6.
+  confirmed by reading the robot. Students keep the slider at 25 percent in Lab 5 and for the
+  autonomous policy runs of Lab 6; recording demonstrations in Lab 6 is at 100 percent (Ryan,
+  2026-12-07).
+- The camera stays on the Lab 6 mount: Lab 5 is over (Ryan, 2026-12-07).
 - Lab 3 conventions: the PoE screw axes point the way the robot itself counts positive
   (joints 1 and 5 about +z, joints 2, 3, 4, 6 about -y), so `theta_hw = theta_screw + theta_home`
   with `theta_home = [0 -90 0 -90 0 0]` and no sign flip. Link lengths are `L1`..`L6`. Students

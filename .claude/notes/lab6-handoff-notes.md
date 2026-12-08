@@ -392,3 +392,11 @@ arguments must be scalar"), which hid the real messages (crop does not fit; move
 complete). Now scalar arguments.
 Wording for the manual pass: UR_TeleopDemos still says "episode" in its messages; UR_TeleopLive
 says "demonstration" (Ryan's demo/step rule).
+Decisions (Ryan, end of 12-07):
+- Speed slider: 25% only for autonomous motion (UR_RunPolicy); recording demos at 100%. So the
+  open question whether speedJ follows the slider no longer matters for UR_TeleopLive.
+- The camera stays on the Lab 6 (Bridge-style) mount; Lab 5 is over.
+- Restart test still open. Plan: a batch script sends a ~10 s, 5-waypoint blended
+  followJointWaypoints move over the pick area; Ryan presses Stop mid-move, then Play; the script
+  sends a second waypoint move. Pass = it moves; fail = pendant shows "'wayPointTimes' is not
+  initialized to a value". Write the script on the Mac, run it at the next visit.
