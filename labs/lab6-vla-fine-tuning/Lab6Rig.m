@@ -78,7 +78,7 @@ classdef Lab6Rig < handle
             c = rig.s.crop;
             if c(1) < 1 || c(2) < 1 || c(1) + c(3) - 1 > size(full, 2) || c(2) + c(4) - 1 > size(full, 1)
                 error('Lab6Rig:crop', 's.crop = [%d %d %d %d] does not fit inside the %d x %d camera picture (lab6_settings.m).', ...
-                    c, size(full, 2), size(full, 1));
+                    c(1), c(2), c(3), c(4), size(full, 2), size(full, 1));   % error() needs scalar arguments
             end
             img = full(c(2):c(2) + c(4) - 1, c(1):c(1) + c(3) - 1, :);
         end
@@ -153,8 +153,9 @@ classdef Lab6Rig < handle
             end
             ok = rig.waitForArrival(@() readCartesianPose(rig.ur), T(end, :), 4:6, 0.002);
             if ~ok
+                % error() takes only scalar format arguments (hardware 12-07: a vector here hid this message)
                 error('Lab6Rig:moveFailed', ['Move to (%.3f, %.3f, %.3f) m did not complete within 60 s. Check that the ' ...
-                    'server program is playing (Green) and that no protective stop is active.'], T(end, 4:6));
+                    'server program is playing (Green) and that no protective stop is active.'], T(end, 4), T(end, 5), T(end, 6));
             end
         end
 
