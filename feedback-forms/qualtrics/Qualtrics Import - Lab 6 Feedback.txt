@@ -37,10 +37,10 @@ Robots or automation hardware
 [[ID:LO]]
 As a result of this lab, rate your agreement with each statement.
 [[Choices]]
-I can run a vision-language-action policy in closed loop from MATLAB and explain how a camera picture and a sentence become robot motion.
+I can run a vision-language-action policy in closed-loop from MATLAB, and explain how a camera picture and a sentence become robot motion.
 I can record demonstrations of a pick-and-place task as pairs of pictures and motions.
-I can fine-tune a pretrained policy on my demonstrations and read its training and validation curves.
-I can evaluate a policy by its success rate over repeated trials and compare the pretrained policy with fine-tuned ones.
+I can fine-tune a pretrained policy on my demonstrations, and read its training and validation curves.
+I can evaluate a policy by its success rate over repeated trials, and compare the pretrained policy with fine-tuned ones.
 [[Answers]]
 1 - Strongly disagree
 2 - Disagree

@@ -90,9 +90,8 @@ Notes that stay with Lab 6 (all in `.claude/notes/`):
   style donor (command at the end of `lab6-handoff-notes.md`); `make_lab6_figures.py` and
   `figures/` are its figures.
 
-Open items: the accessible Qualtrics variant of the Lab 6 feedback form does not exist yet
-(the paper form and the standard Qualtrics file do); after the hardware session, the measured times and real success rates go
-into the manual.
+The Lab 6 feedback form exists in all three versions (paper, Qualtrics, accessible Qualtrics);
+its four "I can" items match the four objectives of the manual.
 
 ## PC checklist, before a hardware session
 - Static IP on the robot NIC (robot 192.168.1.10, PC 17 192.168.1.20). Check `ping` and TCP 30004.
