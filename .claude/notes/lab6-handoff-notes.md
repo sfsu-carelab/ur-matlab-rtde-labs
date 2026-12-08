@@ -400,3 +400,9 @@ Decisions (Ryan, end of 12-07):
   followJointWaypoints move over the pick area; Ryan presses Stop mid-move, then Play; the script
   sends a second waypoint move. Pass = it moves; fail = pendant shows "'wayPointTimes' is not
   initialized to a value". Write the script on the Mac, run it at the next visit.
+
+Restart test, 12-07 evening (scratchpad `restart_test.m`): Ryan pressed Stop mid-way through a
+slow blended waypoint loop and then Play. The pendant showed NO error. The script waits 25 s after
+detecting the stop before sending the second waypoint move; Ryan saw no motion after Play and
+ended the run, so the second move was probably never sent. Result: no 'wayPointTimes' error at
+restart, but a waypoint move after the restart is still unconfirmed (low priority; Ryan: "we done").
