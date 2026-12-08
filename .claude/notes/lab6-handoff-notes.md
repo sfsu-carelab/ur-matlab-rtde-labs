@@ -326,8 +326,8 @@ the robot the same day. RESULT: 20 continuous demos -> head `live_20` (readout p
 runs (`runs/run_20261207_1709..1716`): 5 of 6 put the block in or at the square (3 inside,
 2 on the edge); run 4 closed at the block and opened over the square but the block ended mid-
 sheet (dropped on the way). It picked at a different spot every run. Ryan: "worked like a charm".
-It releases 9 to 12 cm above the table (copied from the demos): tell students to lower the block
-before opening. head_10 (10 key-press demos) was "pretty close"; live_20 is clearly better.
+CORRECTED: it opens at flange Z 0.097 to 0.134, i.e. 0 to 3.5 cm above grasp_z, close above
+the square (an earlier note said 9 to 12 cm: that was the last row of the run, after the lift). head_10 (10 key-press demos) was "pretty close"; live_20 is clearly better.
 (Not a controlled comparison: 10 vs 20 demos, different recorder.)
 
 How it works: joint speeds via `sendSpeedJCommands` (MathWorks API, server command 3), the
@@ -372,7 +372,6 @@ version itself has NOT run yet; the prototype that ran is the same loop.
 - Simulated station: `UR_TeleopLive` refuses it (Lab6Sim has no speed control). Appendix A keeps
   UR_TeleopDemos, or add a speed mode to lab6_sim.py.
 - The stop/restart (`wayPointTimes`) test of the server script: still not done.
-- Release height: students should lower the block before opening (manual wording).
 - Manual (on the Mac): continuous recording as the main route, key-press UR_TeleopDemos as the
   fallback; students load the Lab 6 server script into a Script node before the lab; Ryan's
   wording rules (demo/demonstration vs step); Bridge reference image; ghost-overlay camera tool
