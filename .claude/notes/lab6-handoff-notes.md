@@ -406,3 +406,9 @@ slow blended waypoint loop and then Play. The pendant showed NO error. The scrip
 detecting the stop before sending the second waypoint move; Ryan saw no motion after Play and
 ended the run, so the second move was probably never sent. Result: no 'wayPointTimes' error at
 restart, but a waypoint move after the restart is still unconfirmed (low priority; Ryan: "we done").
+- RESTART TEST DONE (12-07, 17:40): slow 5-waypoint followJointWaypoints loop; Ryan paused and
+  resumed (loop continues), then pressed Stop mid-move and Play: no pendant error, the arm stays
+  where it stopped (the stopped program forgets the move). A new followJointWaypoints move then
+  ran normally (62 mm, to (0.330, -0.160, 0.180)). PASS: `resetTrajectoryParameters()` before the
+  main loop fixes the 11-19 "'wayPointTimes' is not initialized" trap. (A first automatic try
+  was inconclusive: the script mistook a slow corner for the Stop and sent move 2 before Play.)

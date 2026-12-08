@@ -169,7 +169,7 @@ into the manual.
   OutOfProcess Python keeps the modules it first imported until `terminate(pyenv)`.
 - Lab 6 server script: after a program was stopped in the middle of a blended move, the next
   waypoint command failed with "'wayPointTimes' is not initialized". The Lab 6 copy of the
-  script adds `resetTrajectoryParameters()` for this (compiles; the restart test is not done).
+  script adds `resetTrajectoryParameters()` for this (restart test passed on 12-07).
   Since 12-07 it also runs speedJ in 10 ms slices in the main loop with a 0.25 s hold, for
   `UR_TeleopLive`; the MathWorks client pulses the command register for only ~0.1 s per send.
 - Lab 6 camera mount and station values used on 12-07 (Bridge-matched view): start pose
