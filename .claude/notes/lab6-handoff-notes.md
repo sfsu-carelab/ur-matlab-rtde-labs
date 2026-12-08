@@ -367,9 +367,6 @@ yes, demo folder s.demoFolder, refuses the simulated station, no diagnostics). T
 version itself has NOT run yet; the prototype that ran is the same loop.
 
 ## Open items after 2026-12-07
-- Run the lab-folder `UR_TeleopLive` once on the robot (the cleaned version is untested).
-- `UR_TeleopDemos` (key press) and `UR_RunPolicy` with the NEW server script: UR_RunPolicy ran
-  on it; UR_TeleopDemos has not been run on it.
 - speedJ and the 25% slider: does the slider slow `UR_TeleopLive`? If not, 4 cm/s is the real
   speed for students; decide whether that is acceptable.
 - Simulated station: `UR_TeleopLive` refuses it (Lab6Sim has no speed control). Appendix A keeps
@@ -384,3 +381,14 @@ version itself has NOT run yet; the prototype that ran is the same loop.
 - Pick area 16 x 21 cm and the square on the +Y side differ from the manual's 14 x 12 cm.
 - `UR_TeleopDemos`: "press Enter first" message when arrows arrive at the place-the-block prompt.
 - Accessible Qualtrics variant of the Lab 6 feedback form (old item).
+
+Late 12-07, batch test harness (scratchpad: a stand-in `input` answering "yes" and a timer that
+plays keys into figure 1): the lab-folder `UR_TeleopLive(1)` (held up, s, w; 5 steps, 4 pictures,
+20 s) and `UR_TeleopDemos(1)` (4 taps; 4 steps, 3 pictures, 18 s) both ran on the robot with the
+NEW server script; the two test episodes were deleted. A first attempt failed because the server
+program was not playing; that also explains the earlier hang in waitForArrival.
+Fix, `Lab6Rig.m` lines 80 and 156: `error()` was given vector format arguments ("Formatted
+arguments must be scalar"), which hid the real messages (crop does not fit; move did not
+complete). Now scalar arguments.
+Wording for the manual pass: UR_TeleopDemos still says "episode" in its messages; UR_TeleopLive
+says "demonstration" (Ryan's demo/step rule).
