@@ -6,9 +6,9 @@ function s = lab6_settings()
 %   INPUT:  none
 %   OUTPUT: s - a structure with one field per setting (s.robotIP, s.task, ...)
 %
-%   This is the ONLY file you edit in Lab 6. The scripts UR_RunPolicy,
-%   UR_TeleopDemos, UR_RecordDemos, UR_FineTune, UR_Where, lab6_view and test_lab6_offline all
-%   read their values from here. Save the file after every change.
+%   This is the ONLY file you edit in Lab 6. Every script of the lab reads its
+%   values from here (Table 1 of the manual lists the scripts). Save the file
+%   after every change.
 %
 %   Values that are still nan (not a number) are placeholders. A script stops
 %   with a message, before any motion, when a value that it needs is still nan.
@@ -54,28 +54,30 @@ function s = lab6_settings()
 
 
     %% ====================================================================
-    %  TASK 2 - STATION VALUES (run UR_Where to read them from the robot)
+    %  TASK 2 - STATION VALUES
     %  ====================================================================
-    %  start_pose: joint angles in degrees. Tool pointing straight down, gripper
-    %              about 10 cm above the table, gripper and pick area both in
-    %              the camera picture.
+    %  UR_MeasureStation guides you through the measurements and prints the four
+    %  lines to paste here:
+    %  start_pose: joint angles in degrees. Tool pointing straight down, above the
+    %              middle of the pick area, fingertips about 9 cm above the table.
+    %              UR_GoToStart moves the robot back to it.
     %  grasp_z:    flange Z in METERS with the open fingers around the block,
     %              fingertips about 15 mm above the table.
     %  pick_area:  the rectangle in which the block may lie, as flange X and Y
     %              in METERS: [Xmin Xmax Ymin Ymax].
     %  target_xy:  flange X and Y in METERS with the gripper over the center of
     %              the square.
-    s.start_pose = nan(1,6);       % TODO: [J1 J2 J3 J4 J5 J6] in degrees (Table 1)
-    s.grasp_z    = nan;            % TODO: meters (Table 1)
-    s.pick_area  = nan(1,4);       % TODO: [Xmin Xmax Ymin Ymax] in meters (Table 1)
-    s.target_xy  = nan(1,2);       % TODO: [X Y] in meters (Table 1)
+    s.start_pose = nan(1,6);       % TODO: [J1 J2 J3 J4 J5 J6] in degrees (Table 2)
+    s.grasp_z    = nan;            % TODO: meters (Table 2)
+    s.pick_area  = nan(1,4);       % TODO: [Xmin Xmax Ymin Ymax] in meters (Table 2)
+    s.target_xy  = nan(1,2);       % TODO: [X Y] in meters (Table 2)
 
 
     %% ====================================================================
-    %  TASK 1 - THE PART OF THE PICTURE THAT THE POLICY SEES
+    %  THE PART OF THE PICTURE THAT THE POLICY SEES (Task 2, last step)
     %  ====================================================================
     %  A square cut out of the 1280 x 720 camera picture: [left top width height]
-    %  in pixels. The gripper at the start pose, the pick area and the square
+    %  in PIXELS. The gripper at the start pose, the pick area and the square
     %  must all be inside it. lab6_view shows it.
     s.crop = [1 1 720 720];
 
@@ -92,10 +94,10 @@ function s = lab6_settings()
 
 
     %% ====================================================================
-    %  HOW DEMONSTRATIONS ARE RECORDED (UR_TeleopDemos, UR_RecordDemos)
+    %  HOW DEMONSTRATIONS ARE RECORDED (UR_TeleopLive, UR_TeleopDemos, UR_RecordDemos)
     %  ====================================================================
     s.demoFolder = 'demos';    % folder (inside the Lab 6 folder) that holds ep_001, ep_002, ...
-    s.step       = 0.02;       % length of one step of a demonstration (one key press), meters
+    s.step       = 0.02;       % length of one step of a demonstration, meters
     s.hover_dz   = 0.06;       % UR_RecordDemos only: arrive this far above grasp_z before the descent
     s.carry_dz   = 0.07;       % UR_RecordDemos only: carry the block this far above grasp_z
     s.place_dz   = 0.003;      % UR_RecordDemos only: release it this far above grasp_z

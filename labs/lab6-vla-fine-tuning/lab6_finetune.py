@@ -4,7 +4,7 @@ lab6_finetune.py - fine-tune Octo's action head on your recorded demonstrations.
     python lab6_finetune.py --octo <octo-base folder> --demos <demo folder> --out my_head.npz
 
 What it does, in order:
-  1. reads every episode folder (ep_001, ep_002, ...) written by UR_TeleopDemos or UR_RecordDemos;
+  1. reads every demonstration folder (ep_001, ep_002, ...) written by the recording scripts;
   2. keeps some episodes aside for validation (they are never trained on);
   3. runs the pretrained transformer once per picture and stores its readout vector
      (the slow part, about half a second per picture, done once per episode and cached);
@@ -109,18 +109,18 @@ def main(argv=None):
     if args.max_episodes > 0:
         episodes = episodes[:args.max_episodes]
     if len(episodes) < 2:
-        sys.exit("Need at least 2 episodes in %s, found %d." % (args.demos, len(episodes)))
+        sys.exit("Need at least 2 demonstrations in %s, found %d." % (args.demos, len(episodes)))
     n_val = max(1, len(episodes) // 6) if args.val < 0 else min(args.val, len(episodes) - 1)
     # every sixth episode goes to validation, spread over the recording session
     val_idx = set(np.linspace(0, len(episodes) - 1, n_val + 2).round().astype(int)[1:-1].tolist()) if n_val > 0 else set()
-    say("Episodes: %d (%d for training, %d for validation)" % (len(episodes), len(episodes) - len(val_idx), len(val_idx)))
+    say("Demonstrations: %d (%d for training, %d for validation)" % (len(episodes), len(episodes) - len(val_idx), len(val_idx)))
 
     t0 = time.time()
     say("Loading Octo from %s ..." % args.octo)
     model = lp.load_octo(args.octo)
     octo_tag = os.path.basename(os.path.normpath(args.octo))
 
-    say("Step 1 of 2: transformer readouts (cached per episode)")
+    say("Part 1 of 2: transformer readouts (stored with each demonstration)")
     data = []
     tasks = set()
     for k, ep in enumerate(episodes):
@@ -189,7 +189,7 @@ def main(argv=None):
         grip = ((pred[:, :, 6] > 0.5) == (true[:, :, 6] > 0.5)).mean() * 100
         return float(np.mean(losses)), float(err), float(grip)
 
-    say("Step 2 of 2: training the action head, %d steps" % args.steps)
+    say("Part 2 of 2: training the action head, %d iterations" % args.steps)
     log_file = os.path.splitext(args.out)[0] + "_log.csv"
     rng = np.random.default_rng(args.seed)
     key = jax.random.PRNGKey(args.seed)
@@ -208,10 +208,10 @@ def main(argv=None):
                 tr = float(np.mean(running)); running = []
                 if val_idx:
                     vl, ve, vg = validate(head, jax.random.fold_in(key, step))
-                    say("  step %5d  train loss %.4f  validation loss %.4f  position error %5.1f mm  gripper %5.1f %%" % (step, tr, vl, ve, vg))
+                    say("  iteration %5d  train loss %.4f  validation loss %.4f  position error %5.1f mm  gripper %5.1f %%" % (step, tr, vl, ve, vg))
                     log.write("%d,%.6f,%.6f,%.3f,%.2f\n" % (step, tr, vl, ve, vg))
                 else:
-                    say("  step %5d  train loss %.4f" % (step, tr))
+                    say("  iteration %5d  train loss %.4f" % (step, tr))
                     log.write("%d,%.6f,nan,nan,nan\n" % (step, tr))
 
     flat = {"p/" + k: v for k, v in lp.flatten(jax.tree_util.tree_map(np.asarray, head)).items()}

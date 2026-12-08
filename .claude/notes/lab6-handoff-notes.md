@@ -411,3 +411,102 @@ restart, but a waypoint move after the restart is still unconfirmed (low priorit
   ran normally (62 mm, to (0.330, -0.160, 0.180)). PASS: `resetTrajectoryParameters()` before the
   main loop fixes the 11-19 "'wayPointTimes' is not initialized" trap. (A first automatic try
   was inconclusive: the script mistook a slow corner for the Stop and sent move 2 before Play.)
+
+## Manual Rev2 (2026-12-07, Mac)
+
+Built on Dr. Quintero's in-place edit of the Box Rev1 (his copy is kept in the lab folder's
+ignored `archive/` as `..._Rev1_as_edited_by_DQ.docx`) and on his Rev1 comment list. Build:
+`python3 .claude/notes/lab6-manual/build_lab6_rev2.py "labs/lab5-vision-guided-pick/Lab 5 - Vision-Guided Pick and Place_Rev5.docx" .claude/notes/lab6-manual/figures "labs/lab6-vla-fine-tuning/Lab 6 - Fine-Tuning a VLA Policy_Rev2.docx"`
+(figures first: `~/vla-octo-mac/venv/bin/python make_lab6_figures.py figures ~/vla-octo-mac/work`).
+The unsuffixed tracked manual is a copy of Rev2. Not yet committed, pushed or copied to Box.
+
+What changed for students, and why (Ryan: remove work, no guessing, no text walls):
+- The start pose is NOT supplied (Ryan, 12-07 evening: the robots stand in different parts of
+  the room with different walls). It is measurement 1 of `UR_MeasureStation`; the manual gives
+  example joint angles (-108, -103, -59, 90, 175; joint 1 by eye) as a way to get the tool
+  pointing down. `UR_GoToStart` moves back to it after a typed yes (same `Lab6Rig.moveJoints`
+  call that `UR_RunPolicy` makes).
+- `UR_MeasureStation` (read-only) replaces the `UR_Where` runs: a map with the recommended
+  layout, a live dot, a 1 cm circle at each recommended place; 5 Enter presses; plausibility
+  CHECKs; prints the four lines to paste; then shows corners C and D to mark. The square is
+  drawn AFTER the layout passes. Fallback in the manual if it fails: `UR_Where` by hand.
+- `lab6_view` is live and lays `lab6_reference_view.png` (our station, 12-07) over the picture as
+  a ghost. The Bridge frames are not shipped (the eval frames show an empty table).
+- Spots 1 to 9 of the pick area (Figure 4a) replace "a new spot": tables are prefilled, and
+  `UR_TeleopLive` / `UR_TeleopDemos` name the spot in the prompt (`mod(e-1, 9) + 1`).
+- Wording rule applied everywhere, also in script messages: demonstration = human recording,
+  step = one motion command, "training iteration" for the optimizer, run/trial = policy run.
+- `lab6_ask_task` asks for yes/no; `UR_RunPolicy` and `UR_TeleopDemos` turn the simulated
+  "no joint solution" error into a normal end of run / "No step" (the sim arm cannot reach the
+  far corner of its own allowed box).
+- Three "student" agents then traced the manual against the code (robot path, Appendix A path,
+  novice read). Their findings are worked in. Their time estimate: 155 to 200 min at the robot.
+
+No hardware session was possible before the first lab (12-08). What was done instead, on the
+Mac, 12-07 evening: (a) `git diff` audit: in the scripts that move the robot (`UR_RunPolicy`,
+`UR_TeleopLive`, `UR_TeleopDemos`, `Lab6Rig`, `lab6_execute`, server script) only printed text
+changed, plus a try/catch that rethrows unless `rig.isSim`; (b) `UR_MeasureStation`, the live
+branch of `lab6_view` and `UR_GoToStart` ran against a stand-in `Lab6Rig`/camera (tilt refusal,
+5 measurements, C/D, ghost keys, nan guard); (c) a full simulated pass (`UR_Where`,
+`UR_GoToStart`, `lab6_view`, pretrained runs, `UR_TeleopDemos` with played keys,
+`UR_RecordDemos`, `UR_FineTune`, `UR_RunPolicy`); (d) checkcode 0 messages, offline test passes.
+
+NOT verified on hardware (watch for these in the first lab):
+1. `UR_GoToStart`: typed yes, joint move to the station's own start pose.
+2. `lab6_view`: live loop rate with the real camera. The ghost is for the table edges and the
+   robot base only (the manual says to ignore arm and gripper).
+3. `UR_MeasureStation` with the program stopped and the pendant Move screen: 5 measurements,
+   C/D circles, CHECK thresholds (start 30 to 200 mm above grasp_z, pick area >= 8 cm each way,
+   square centre >= 7.5 cm from the pick area, Xmin >= 0.245, far corner <= 0.505 m).
+4. `UR_TeleopLive`: the manual says s stops about 2 cm above grasp_z at 4 cm/s (the 0.45 s
+   look-ahead) and Shift+s finishes to about 0.5 cm. Confirm, or change the look-ahead.
+5. `UR_TeleopLive`: two motion keys at once. The manual now says one key at a time, because
+   Windows auto-repeats only the last key and `is_held` drops a key after 1.2 s without repeat.
+6. Spot number in the title of `UR_TeleopLive`; Backspace keeps the same number.
+7. Whether the recommended layout (base-frame coordinates on the map) fits every station. The
+   circles are recommendations; only the CHECK rules are enforced.
+
+Open questions for Ryan / Dr. Quintero:
+- Camera numbers: Figure 2 now says "about" 16 cm / 34 cm / 42 degrees and drops the aim point,
+  because a reviewer could not reconcile "aimed 34 cm in front of the base" with the reference
+  picture. The ghost is the criterion. A measured yaw would let the figure be exact again.
+- Sheet size and where its near edge is (manual: "about 18 cm in front of the base centre", an
+  estimate from the reference picture).
+- The allowed box reaches 3 cm nearer to the base than the pick area (X = 0.23 with the
+  recommended layout) and its far corner is beyond the reach of the arm; a policy step there
+  ends with "No joint solution" and not with the box message. Left as is (12-07 hardware state).
+- `lab6_setup_python` without admin rights on a student's Windows PC: stated in Appendix A,
+  never tried outside PC 17 and the Mac.
+- A station photo with the finished sheet would help Task 2; there is none yet.
+- `lab6_check_settings` wants the square 5 cm outside the pick area; `UR_MeasureStation` 7.5 cm.
+- Hardware-date comments remain in `UR_TeleopLive.m`, `Lab6Rig.m` and the server script.
+
+Answers to Dr. Quintero's side questions (all in the manual now): Fig 3a dimensions are
+recommended, the script shows them on the map and a 1 cm circle is the tolerance; the camera
+cannot go on the opposite side (Octo's training views); s.grasp_z is per station (gripper
+fingers); the setup downloads about 3 GB into `~/vla-octo` and needs no admin rights.
+
+### Later on 12-07: stations may face any way (Ryan), no hardware session before the first lab
+
+- Ryan: the workspace orientation will probably differ from robot to robot. So nothing in the
+  manual or the scripts assumes that the sheet lies along base +X any more. Directions are
+  "forward" (base toward sheet) and "left/right" as seen from behind the robot.
+- New helper `lab6_station_turn(startXY)`: from the start position (which lies about 26 degrees
+  right of forward) it picks the base axis that points forward (k = 0..3) and returns the 2 x 2
+  quarter-turn matrix. Used by `UR_MeasureStation` (map drawn forward-up; recommended layout
+  drawn as offsets from the measured start: square (+0.01, +0.22), A (-0.07, -0.09),
+  B (+0.09, +0.12) as [forward left]; the "24.5 cm in front of the base" check is on the
+  forward coordinate) and by `UR_TeleopLive` / `UR_TeleopDemos` (arrow keys = forward, back,
+  left, right). At a +X station (PC 17, the simulator) the matrix is the identity, so the
+  validated behaviour is unchanged; at other stations the key turn has never run on a robot.
+  Mac test: all four orientations of a stand-in robot give the same map and plausible values.
+- Limits: `s.pick_area` stays an axis-aligned rectangle in the base frame, so a sheet that is
+  turned by something other than a multiple of 90 degrees gets a pick area that is turned
+  against the sheet (works, looks odd). The camera must be on the right of the base as seen
+  from behind the robot at every station (the ghost check enforces the view).
+- Descent wording: Ryan saw the gripper reach a good lowest height with plain s on 12-07, so
+  the manual now says "hold s until it stops; if the fingers are still above the block, Shift+s".
+- `lab6_view`: the live loop is the same technique as the 12-07 prototype
+  (`lab6-cam-match-bridge-prototype.m`, which ran on PC 17); the rewritten file itself has only
+  run against a stand-in camera.
+

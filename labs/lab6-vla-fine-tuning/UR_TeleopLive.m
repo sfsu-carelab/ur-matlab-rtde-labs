@@ -17,8 +17,8 @@ function UR_TeleopLive(nDemos)
 %   picture is saved before every s.exec_steps steps.
 %
 %   Click the figure window first, then use these keys:
-%     up / down arrow      hold: move in +X / -X (away from / toward the robot base)
-%     left / right arrow   hold: move in +Y / -Y   (two arrows at once: diagonal)
+%     up / down arrow      hold: move forward / back (away from / toward the robot base)
+%     left / right arrow   hold: move left / right, as seen from behind the robot
 %     w / s                hold: move up / down
 %     Shift (held)         slow motion
 %     space                close or open the gripper
@@ -29,7 +29,7 @@ function UR_TeleopLive(nDemos)
 %   UR_TeleopDemos records the same demonstrations with one step per key press.
 %
 %   NEEDS the Lab 6 server script URServerScript_Robotiq2F_PolyScopeX.script from this
-%   folder, playing in a Script node on the Teach Pendant. The motion is sent as joint
+%   folder, playing in a Script Code node on the Teach Pendant. The motion is sent as joint
 %   speeds (sendSpeedJCommands); that script keeps each speed for a quarter of a
 %   second only, so the arm stops by itself if MATLAB stops sending.
 %
@@ -71,7 +71,7 @@ function UR_TeleopLive(nDemos)
     robot = ur.RigidBodyTree;
     ee = robot.BodyNames{end};
     stopper = onCleanup(@() stop_arm(ur));
-    fprintf('\n  %d demonstrations will be recorded as episodes %d to %d in the folder %s.\n', ...
+    fprintf('\n  %d demonstrations will be recorded as ep_%03d to ep_%03d in the folder %s.\n', ...
         nDemos, first, first + nDemos - 1, s.demoFolder);
     s.task = lab6_ask_task(s, demoDir);
     fprintf('\n  WARNING: the robot moves while you HOLD a key in the figure window.\n');
@@ -86,6 +86,7 @@ function UR_TeleopLive(nDemos)
     rig.grip('release');
     pose0 = rig.readPose();
     home = pose0(4:6);
+    [~, keyTurn] = lab6_station_turn(home(1:2));   % which base axis points from the base toward the sheet
     box = lab6_box(s, home(1:2));
 
     fig = figure(1); clf;
@@ -95,15 +96,16 @@ function UR_TeleopLive(nDemos)
     setappdata(fig, 'tap', '');
     setappdata(fig, 'shift', false);
     set(fig, 'KeyPressFcn', @(~, e) key_down(fig, e), 'KeyReleaseFcn', @(~, e) key_up(fig, e));
-    fprintf('  Keys: HOLD arrows = X and Y, HOLD w/s = up/down, Shift = slow, space = gripper, Enter = save, Backspace = again, q = stop.\n');
+    fprintf('  Keys: HOLD arrows = forward, back, left, right, HOLD w/s = up/down, Shift = slow, space = gripper, Enter = save, Backspace = again, q = stop.\n');
 
     e = first;
     nSaved = 0;
     quit = false;
     while e < first + nDemos && ~quit
         % ---- 1. the block goes to a new spot ------------------------------------------
-        show(fig, rig.picture(), sprintf('demonstration %d: put the block at a new spot in the pick area, step back, press Enter', e));
-        fprintf('  Demonstration %d: put the block at a new spot in the pick area, step back, then press Enter in the figure window.\n', e);
+        spot = mod(e - 1, 9) + 1;            % the spots 1 to 9 of the pick area, in turn (Figure 4a of the manual)
+        show(fig, rig.picture(), sprintf('demonstration %d: put the block near spot %d of the pick area, step back, press Enter', e, spot));
+        fprintf('  Demonstration %d: put the block near spot %d of the pick area, step back, then press Enter in the figure window.\n', e, spot);
         if strcmp(wait_tap(fig, {'return', 'q'}), 'q'), break; end
 
         % ---- 2. a start position, a little different every time -----------------------
@@ -152,6 +154,7 @@ function UR_TeleopLive(nDemos)
             p = tform2trvec(getTransform(robot, q, ee));
             vel = [0 0 0];
             if any(d)
+                d(1:2) = (keyTurn * d(1:2)')';   % arrow keys are forward/back/left/right of the station
                 if getappdata(fig, 'shift'), sp = vSlow; else, sp = vFast; end
                 vel = sp * d / norm(d);
                 ahead = p + vel * 0.45;          % stop each direction before the box edge

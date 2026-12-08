@@ -123,7 +123,13 @@ function UR_RunPolicy(head, task)
         end
 
         gripperBefore = rig.gripper;
-        [nDone, leftBox] = lab6_execute(rig, box, D, G);
+        try
+            [nDone, leftBox] = lab6_execute(rig, box, D, G);
+        catch err
+            if ~(rig.isSim && strcmp(err.identifier, 'Lab6Rig:moveFailed')), rethrow(err); end
+            reason = 'the simulated arm cannot reach the position that the policy asked for';
+            break
+        end
         p = pose(4:6);
         for j = 1:n
             fprintf(fid, '%d,%d,%.2f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%d,%.3f,%d\n', ...

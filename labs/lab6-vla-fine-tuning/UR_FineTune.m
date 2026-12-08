@@ -1,13 +1,13 @@
 function UR_FineTune(name, nEpisodes, trainSteps)
 %UR_FINETUNE  Fine-tune the action head of Octo on your recorded demonstrations.
 %
-%   UR_FineTune('my_head')            uses every episode in the demo folder
-%   UR_FineTune('head_10', 10)        uses only the first 10 episodes
-%   UR_FineTune('head_long', 20, 6000)   20 episodes, 6000 training steps instead of 3000
+%   UR_FineTune('my_head')            uses every demonstration in the demo folder
+%   UR_FineTune('head_10', 10)        uses only the first 10 demonstrations
+%   UR_FineTune('head_long', 20, 6000)   20 demonstrations, 6000 training iterations instead of 3000
 %
 %   INPUT:  name       - a name for the result, letters, digits and _ only
-%           nEpisodes  - (optional) use only the first nEpisodes episodes
-%           trainSteps - (optional) number of training steps, default 3000
+%           nEpisodes  - (optional) use only the first nEpisodes demonstrations
+%           trainSteps - (optional) number of training iterations, default 3000
 %   OUTPUT: none. Writes heads/<name>.npz (the new action head) and
 %           heads/<name>_log.csv (the training log), and plots the log.
 %
@@ -16,9 +16,10 @@ function UR_FineTune(name, nEpisodes, trainSteps)
 %   two parts:
 %     1. every recorded picture goes once through the pretrained transformer,
 %        about half a second per picture; the result is stored inside each
-%        episode folder, so an episode is only processed the first time;
+%        demonstration folder (ep_001, ...), so a demonstration is only
+%        processed the first time;
 %     2. the action head is trained on those results, about one minute.
-%   One episode in six is kept aside for validation and is never trained on.
+%   One demonstration in six is kept aside for validation and is never trained on.
 %
 %   Run the result with UR_RunPolicy('my_head').
 
@@ -36,7 +37,7 @@ function UR_FineTune(name, nEpisodes, trainSteps)
     demoDir = fullfile(here, s.demoFolder);
     nHave = numel(dir(fullfile(demoDir, 'ep_*')));
     if nHave < 2
-        fprintf('  The folder %s holds %d episodes. Record at least 2 with UR_TeleopDemos first.\n', s.demoFolder, nHave);
+        fprintf('  The folder %s holds %d demonstrations. Record at least 2 first (Task 4).\n', s.demoFolder, nHave);
         return
     end
     if ~isfile(s.pythonExe)
@@ -69,11 +70,11 @@ function UR_FineTune(name, nEpisodes, trainSteps)
     figure(3); clf;
     subplot(1, 2, 1);
     semilogy(L(:, 1), L(:, 2), '-o', L(:, 1), L(:, 3), '-s', 'LineWidth', 1.2, 'MarkerSize', 4);
-    grid on; xlabel('training step'); ylabel('loss'); legend('training', 'validation', 'Location', 'northeast');
+    grid on; xlabel('training iteration'); ylabel('loss (no unit)'); legend('training', 'validation', 'Location', 'northeast');
     title(sprintf('Loss of "%s"', strrep(name, '_', '\_')));
     subplot(1, 2, 2);
     plot(L(:, 1), L(:, 4), '-s', 'LineWidth', 1.2, 'MarkerSize', 4);
-    grid on; xlabel('training step'); ylabel('position error on validation pictures (mm per step)');
+    grid on; xlabel('training iteration'); ylabel('position error on validation pictures (mm per step)');
     title('How far the predicted steps are from the recorded ones');
     fprintf('\n  Final values:  training loss %.3f   validation loss %.3f   position error %.1f mm   gripper correct %.0f%%\n', ...
         L(end, 2), L(end, 3), L(end, 4), L(end, 5));

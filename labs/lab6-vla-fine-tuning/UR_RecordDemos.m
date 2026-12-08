@@ -10,7 +10,7 @@ function UR_RecordDemos(nEpisodes)
 %           (frame_01.png, ...), a table steps.csv and the sentence in task.txt.
 %
 %   FOR THE SIMULATED STATION ONLY (s.useSim = true, Appendix A of the manual). On
-%   the robot, record with UR_TeleopDemos.
+%   the robot, record with UR_TeleopLive.
 %
 %   The robot records by itself. You put the block in the square once. For every
 %   episode the robot then
@@ -48,7 +48,7 @@ function UR_RecordDemos(nEpisodes)
     H = 4;                                   % the policy predicts four steps per picture
 
     rig = Lab6Rig(s);
-    fprintf('\n  %d demonstrations will be recorded as episodes %d to %d in the folder %s.\n', ...
+    fprintf('\n  %d demonstrations will be recorded as ep_%03d to ep_%03d in the folder %s.\n', ...
         nEpisodes, first, first + nEpisodes - 1, s.demoFolder);
     s.task = lab6_ask_task(s, demoDir);      % typed once; later demonstrations get the same sentence
     if rig.isSim
@@ -78,7 +78,7 @@ function UR_RecordDemos(nEpisodes)
     fig = figure(1); clf;
     setappdata(fig, 'key', '');
     set(fig, 'KeyPressFcn', @(~, e) setappdata(fig, 'key', e.Key));
-    fprintf('  Recording. Click the figure window and press q to stop after the current episode.\n');
+    fprintf('  Recording. Click the figure window and press q to stop after the current recording.\n');
 
     cells = [];                              % the pick area is used evenly: a 3 x 3 grid, in random order
     nSaved = 0;
@@ -89,7 +89,7 @@ function UR_RecordDemos(nEpisodes)
         cx = mod(c - 1, 3); cy = floor((c - 1) / 3);
         a = s.pick_area;
         cube = [a(1) + (cx + rand) * (a(2) - a(1)) / 3, a(3) + (cy + rand) * (a(4) - a(3)) / 3];
-        fprintf('  Episode %d: moving the block to X = %.3f, Y = %.3f m...\n', e, cube);
+        fprintf('  Recording %d: moving the block to X = %.3f, Y = %.3f m...\n', e, cube);
         run_goals(rig, box, lab6_goals(s.target_xy, cube, s), s);
 
         % ---- 2. back to a start position, a little different every time ---------------
@@ -122,7 +122,7 @@ function UR_RecordDemos(nEpisodes)
             if s.noise > 0 && all(Ge == g) && pEnd(3) >= s.grasp_z + s.hover_dz - 0.001 && rand < 0.5
                 De(end, 1:2) = De(end, 1:2) + (2 * rand(1, 2) - 1) * s.noise;
             end
-            show(fig, img, sprintf('episode %d, picture %d   [q stops after this episode]', e, k));
+            show(fig, img, sprintf('recording %d, picture %d   [q stops after this recording]', e, k));
             lab6_execute(rig, box, De, Ge);
             goals = goalsAfter;
         end
@@ -141,9 +141,9 @@ function UR_RecordDemos(nEpisodes)
         movefile(tmp, fullfile(demoDir, sprintf('ep_%03d', e)));
         nSaved = nSaved + 1;
         if rig.isSim
-            fprintf('  Episode %d saved: %d pictures. Block in the square: %s\n', e, k, yesno(rig.simCubeOnTarget()));
+            fprintf('  Recording %d saved: %d pictures. Block in the square: %s\n', e, k, yesno(rig.simCubeOnTarget()));
         else
-            fprintf('  Episode %d saved: %d pictures.\n', e, k);
+            fprintf('  Recording %d saved: %d pictures.\n', e, k);
         end
         if ~ishandle(fig) || strcmp(getappdata(fig, 'key'), 'q')
             fprintf('  Stopped by the user (q in the figure window, or the window was closed).\n');
@@ -154,8 +154,8 @@ function UR_RecordDemos(nEpisodes)
     fprintf('  Returning to the start pose.\n');
     rig.moveJoints(s.start_pose);
     n = numel(dir(fullfile(demoDir, 'ep_*')));
-    fprintf('\n  %d episodes recorded in this run. The folder %s now holds %d episodes.\n', nSaved, s.demoFolder, n);
-    fprintf('  If the block was not grasped or not put in the square in an episode, delete the folder of that episode.\n\n');
+    fprintf('\n  %d recordings made in this run. The folder %s now holds %d.\n', nSaved, s.demoFolder, n);
+    fprintf('  If the block was not grasped or not put in the square in a recording, delete the folder of that recording.\n\n');
 end
 
 % -------------------------------------------------------------------------

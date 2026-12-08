@@ -12,8 +12,7 @@ classdef Lab6Rig < handle
 %   rig.grip('grip')             close the gripper;  rig.grip('release') opens it
 %   clear rig                    release the camera and the robot connection
 %
-%   You do not call this file yourself. UR_RunPolicy, UR_TeleopDemos, UR_RecordDemos, UR_Where and
-%   lab6_view use it, so that the same scripts work at the robot and, with
+%   You do not call this file yourself. The UR_ scripts and lab6_view use it, so that the same scripts work at the robot and, with
 %   s.useSim = true in lab6_settings.m, on the simulated station of Appendix A.
 %
 %   At the robot the commands use the MathWorks support package: urRTDEClient,

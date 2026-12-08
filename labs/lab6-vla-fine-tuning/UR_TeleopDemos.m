@@ -5,11 +5,11 @@ function UR_TeleopDemos(nEpisodes)
 %   UR_TeleopDemos          records 5
 %
 %   INPUT:  nEpisodes - how many demonstrations to record in this run
-%   OUTPUT: none. Each demonstration (an episode) becomes a folder ep_001,
+%   OUTPUT: none. Each demonstration becomes a folder ep_001,
 %           ep_002, ... inside s.demoFolder, with the camera pictures
 %           (frame_01.png, ...), a table steps.csv and the sentence in task.txt.
 %
-%   You are the demonstrator. For every episode you put the block somewhere in the
+%   You are the demonstrator. For every demonstration you put the block somewhere in the
 %   pick area, and then you drive the gripper to the block, pick it up and put
 %   it in the square. Every key press is one step. The script saves a picture
 %   before every s.exec_steps steps, together with the four steps that you
@@ -17,21 +17,20 @@ function UR_TeleopDemos(nEpisodes)
 %   picture.
 %
 %   Click the figure window first, then use these keys:
-%     up / down arrow      one step in +X / -X (away from / toward the robot base)
-%     left / right arrow   one step in +Y / -Y
+%     up / down arrow      one step forward / back (away from / toward the robot base)
+%     left / right arrow   one step left / right, as seen from behind the robot
 %     w / s                one step up / down
 %     space                close or open the gripper
-%     Enter                the block is in the square: save this episode
-%     Backspace            throw this episode away and record it again
-%     q                    stop (the episode in progress is not saved); closing the
+%     Enter                the block is in the square: save this demonstration
+%     Backspace            throw this demonstration away and record it again
+%     q                    stop (the demonstration in progress is not saved); closing the
 %                          figure window does the same
 %   A step is s.step long. Hold Shift for a short step of 5 mm.
 %
-%   SAFETY: the robot moves only when you press a key, and after an episode
+%   SAFETY: the robot moves only when you press a key, and after a demonstration
 %   when it returns to the start pose. Every step is checked by lab6_execute:
 %   the gripper cannot go below the grasp height or leave the allowed box. The
-%   start of the script waits for a typed yes. Speed slider at 25%, hand near
-%   the e-stop.
+%   start of the script waits for a typed yes. Hand near the e-stop.
 %
 %   Your values are read from lab6_settings.m.
 
@@ -50,15 +49,15 @@ function UR_TeleopDemos(nEpisodes)
     end
     H = 4;                                   % the policy predicts four steps per picture
     fine = 0.005;                            % length of a short step (Shift), meters
-    maxSteps = 150;                          % an episode ends after this many steps at the latest
+    maxSteps = 150;                          % a demonstration ends after this many steps at the latest
 
     rig = Lab6Rig(s);
-    fprintf('\n  %d demonstrations will be recorded as episodes %d to %d in the folder %s.\n', ...
+    fprintf('\n  %d demonstrations will be recorded as ep_%03d to ep_%03d in the folder %s.\n', ...
         nEpisodes, first, first + nEpisodes - 1, s.demoFolder);
     s.task = lab6_ask_task(s, demoDir);      % typed once; later demonstrations get the same sentence
     if ~rig.isSim
         fprintf('\n  WARNING: the robot moves when you press a key in the figure window.\n');
-        fprintf('  Keep everyone out of reach of the arm. Speed slider at 25%%. Keep your hand near the e-stop.\n');
+        fprintf('  Keep everyone out of reach of the arm. Keep your hand near the e-stop.\n');
         if ~strcmpi(strtrim(input('  Type "yes" to start: ', 's')), 'yes')
             fprintf('  Cancelled. The robot does not move.\n');
             return
@@ -70,6 +69,7 @@ function UR_TeleopDemos(nEpisodes)
     rig.grip('release');
     pose0 = rig.readPose();
     home  = pose0(4:6);
+    [~, keyTurn] = lab6_station_turn(home(1:2));   % which base axis points from the base toward the sheet
     box   = lab6_box(s, home(1:2));
     if home(3) < s.grasp_z + 0.03 || home(3) > box.z_max
         fprintf('  The start pose is %.0f mm above the grasp height; it must be between 30 and %.0f mm above it. Check s.start_pose and s.grasp_z.\n', ...
@@ -81,7 +81,7 @@ function UR_TeleopDemos(nEpisodes)
     setappdata(fig, 'key', '');
     setappdata(fig, 'shift', false);
     set(fig, 'KeyPressFcn', @(~, e) key_down(fig, e));
-    fprintf('  Keys: arrows = X and Y, w/s = up/down, space = gripper, Enter = save, Backspace = again, q = stop. Shift = 5 mm step.\n');
+    fprintf('  Keys: arrows = forward, back, left, right, w/s = up/down, space = gripper, Enter = save, Backspace = again, q = stop. Shift = 5 mm step.\n');
 
     cells = [];                              % the simulated block uses the pick area evenly, as a 3 x 3 grid
     nSaved = 0;
@@ -96,8 +96,9 @@ function UR_TeleopDemos(nEpisodes)
             a = s.pick_area;
             rig.simPlaceCube([a(1) + (cx + rand) * (a(2) - a(1)) / 3, a(3) + (cy + rand) * (a(4) - a(3)) / 3]);
         else
-            show(fig, rig.picture(), sprintf('episode %d: put the block at a new spot in the pick area, step back, press Enter', e));
-            fprintf('  Episode %d: put the block at a new spot in the pick area, step back, then press Enter in the figure window.\n', e);
+            spot = mod(e - 1, 9) + 1;        % the spots 1 to 9 of the pick area, in turn (Figure 4a of the manual)
+            show(fig, rig.picture(), sprintf('demonstration %d: put the block near spot %d of the pick area, step back, press Enter', e, spot));
+            fprintf('  Demonstration %d: put the block near spot %d of the pick area, step back, then press Enter in the figure window.\n', e, spot);
             key = '';
             while ~any(strcmp(key, {'return', 'q'}))
                 key = next_key(fig);
@@ -125,9 +126,9 @@ function UR_TeleopDemos(nEpisodes)
                 pics(end + 1, :) = [n, p, rig.gripper]; %#ok<AGROW>
                 imwrite(img, fullfile(tmp, sprintf('frame_%02d.png', size(pics, 1))));
             end
-            show(fig, img, sprintf('episode %d, step %d   [Enter saves, Backspace again, q stops]', e, n));
+            show(fig, img, sprintf('demonstration %d, step %d   [Enter saves, Backspace again, q stops]', e, n));
             if n >= maxSteps
-                fprintf('  %d steps reached. This episode is thrown away.\n', maxSteps);
+                fprintf('  %d steps reached. This demonstration is thrown away.\n', maxSteps);
                 outcome = 'again';
                 break
             end
@@ -138,10 +139,10 @@ function UR_TeleopDemos(nEpisodes)
             d = [0 0 0];
             g = rig.gripper;
             switch key
-                case 'uparrow',    d(1) = +len;
-                case 'downarrow',  d(1) = -len;
-                case 'leftarrow',  d(2) = +len;
-                case 'rightarrow', d(2) = -len;
+                case 'uparrow',    d(1:2) = len * keyTurn(:, 1)';     % forward, away from the robot base
+                case 'downarrow',  d(1:2) = -len * keyTurn(:, 1)';
+                case 'leftarrow',  d(1:2) = len * keyTurn(:, 2)';     % left, seen from behind the robot
+                case 'rightarrow', d(1:2) = -len * keyTurn(:, 2)';
                 case 'w',          d(3) = +len;
                 case 's',          d(3) = -len;
                 case 'space',      g = -g;
@@ -159,7 +160,13 @@ function UR_TeleopDemos(nEpisodes)
                 end
                 continue
             end
-            [~, leftBox] = lab6_execute(rig, box, d, g);
+            try
+                [~, leftBox] = lab6_execute(rig, box, d, g);
+            catch err
+                if ~(rig.isSim && strcmp(err.identifier, 'Lab6Rig:moveFailed')), rethrow(err); end
+                fprintf('  The simulated arm cannot reach that position. No step.\n');
+                continue
+            end
             if leftBox
                 fprintf('  That step would leave the allowed box. No step.\n');
                 continue
@@ -191,17 +198,17 @@ function UR_TeleopDemos(nEpisodes)
             movefile(tmp, fullfile(demoDir, sprintf('ep_%03d', e)));
             nSaved = nSaved + 1;
             if rig.isSim
-                fprintf('  Episode %d saved: %d steps, %d pictures. Block in the square: %s\n', ...
+                fprintf('  Demonstration %d saved: %d steps, %d pictures. Block in the square: %s\n', ...
                     e, n, size(pics, 1), yesno(rig.simCubeOnTarget()));
             else
-                fprintf('  Episode %d saved: %d steps, %d pictures.\n', e, n, size(pics, 1));
+                fprintf('  Demonstration %d saved: %d steps, %d pictures.\n', e, n, size(pics, 1));
             end
             e = e + 1;
         else
             if strcmp(outcome, 'save')
                 fprintf('  Fewer than %d steps: nothing to save.\n', H);
             elseif strcmp(outcome, 'again')
-                fprintf('  Episode %d thrown away. It will be recorded again.\n', e);
+                fprintf('  Demonstration %d thrown away. It will be recorded again.\n', e);
             end
             if isfolder(tmp), rmdir(tmp, 's'); end
             quit = strcmp(outcome, 'quit');
@@ -216,8 +223,8 @@ function UR_TeleopDemos(nEpisodes)
     fprintf('  Returning to the start pose.\n');
     rig.moveJoints(s.start_pose);
     n = numel(dir(fullfile(demoDir, 'ep_*')));
-    fprintf('\n  %d episodes recorded in this run. The folder %s now holds %d episodes.\n', nSaved, s.demoFolder, n);
-    fprintf('  If the block was not put in the square in an episode, delete the folder of that episode.\n\n');
+    fprintf('\n  %d demonstrations recorded in this run. The folder %s now holds %d.\n', nSaved, s.demoFolder, n);
+    fprintf('  If the block was not put in the square in a demonstration, delete the folder of that demonstration.\n\n');
 end
 
 % -------------------------------------------------------------------------

@@ -6,15 +6,15 @@ function task = lab6_ask_task(s, demoDir)
 %                                      if there are any; otherwise as above
 %
 %   INPUT:  s       - the settings structure from lab6_settings (s.task is the suggestion)
-%           demoDir - optional, the folder with the recorded episodes
+%           demoDir - optional, the folder with the recorded demonstrations
 %   OUTPUT: task    - the sentence, as text
 %
 %   The first time, you type the sentence in the Command Window and confirm it.
 %   It is stored in the file task_sentence.txt in the lab folder, and from then
 %   on the scripts use it without asking. To type it again, delete that file.
 %
-%   You do not call this file yourself. UR_RunPolicy, UR_TeleopDemos and
-%   UR_RecordDemos call it.
+%   You do not call this file yourself. UR_RunPolicy and the recording scripts
+%   call it.
 
     if nargin > 1                            % new demonstrations get the sentence of the ones that are there
         ep = dir(fullfile(demoDir, 'ep_*'));
@@ -44,7 +44,7 @@ function task = lab6_ask_task(s, demoDir)
             continue
         end
         fprintf('  You typed: "%s"\n', task);
-        ok = strtrim(input('  Is this what the robot should do? Type y to keep it, n to type it again: ', 's'));
+        ok = strtrim(input('  Is this what the robot should do? Type yes to keep it, no to type it again: ', 's'));
         if any(strcmpi(ok, {'y', 'yes'})), break; end
     end
     fid = fopen(file, 'w');
