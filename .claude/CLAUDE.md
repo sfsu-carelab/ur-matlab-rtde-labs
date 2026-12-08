@@ -52,7 +52,7 @@ current revision: build any later revision on it.
 | 3 Forward kinematics (PoE) | `labs/lab3-forward-kinematics` | `UR_FK_Lab.m` + helpers, `run_self_tests.p` | done, verified on hardware |
 | 4 Pick and place | `labs/lab4-pick-and-place` | `UR_PickPlace_Lab.m`, `check_waypoints.p` | done, MATLAB half verified on hardware |
 | 5 Vision-guided pick | `labs/lab5-vision-guided-pick` | `lab5_settings.m` (the only student-edited file), `UR_VisionPick_Lab.m`, `UR_CalibrateCamera.m`, `UR_GoTo.m`, `measure_color.m` + helpers | done, verified on hardware (manual Rev5) |
-| 6 Fine-tuning a VLA policy | `labs/lab6-vla-fine-tuning` | `lab6_settings.m` (the only student-edited file), `UR_RunPolicy.m`, `UR_TeleopDemos.m`, `UR_RecordDemos.m`, `UR_FineTune.m`, `UR_Where.m`, `lab6_view.m`, `test_lab6_offline.m`, `lab6_setup_python.m` + helpers, and `lab6_policy.py`, `lab6_finetune.py`, `lab6_sim.py` | IN PROGRESS, see below |
+| 6 Fine-tuning a VLA policy | `labs/lab6-vla-fine-tuning` | `lab6_settings.m` (the only student-edited file), `UR_RunPolicy.m`, `UR_TeleopLive.m`, `UR_TeleopDemos.m`, `UR_RecordDemos.m`, `UR_FineTune.m`, `UR_Where.m`, `lab6_view.m`, `test_lab6_offline.m`, `lab6_setup_python.m` + helpers, and `lab6_policy.py`, `lab6_finetune.py`, `lab6_sim.py` | IN PROGRESS, see below |
 
 Labs 1 to 5 are finished. Do not change them unless Ryan asks.
 
@@ -64,14 +64,19 @@ runs on the SIMULATED station only, Ryan's decision 2026-12-04: it refuses with
 fine-tune ONLY the action head on cached transformer readouts, and measure the success rate.
 Appendix A is a simulated station behind `s.useSim = true`. Manual Rev1 is written for this.
 
-Verified, on the Mac only (MATLAB R2026b, simulated station): lint clean, `lab6_setup_python`
-from scratch, the whole student workflow in manual order, the manual rendered through Word.
+VERIFIED ON HARDWARE, 2026-12-07 (PC 17, Windows): offline test, pretrained runs, key-press
+demos, fine-tuning on Windows, and the fine-tuned policy picking and placing. Ryan's verdict:
+the lab works. Best result: 20 demos recorded with the NEW continuous recorder
+`UR_TeleopLive` (hold a key to move, record only while moving) gave 5 of 6 successful runs.
 
-NOT verified anywhere: everything with `s.useSim = false` (the robot and camera half of
-`Lab6Rig.m`, the key-press move timing, the gripper), anything on Windows (pyenv start-up,
-simulator rendering, the training call), and the one added line in the Lab 6 server script.
+Decisions (Ryan, 12-07): continuous recording (`UR_TeleopLive`) becomes the main route; the
+key-press `UR_TeleopDemos` stays in the folder as the fallback. Students load the Lab 6 server
+script (it now holds joint speeds for `UR_TeleopLive`, see the notes) into a Script node on the
+pendant before the lab. Defaults: `s.crop = [1 1 720 720]`, `s.box_margin = 0.03`.
 
-Next step: `.claude/notes/lab6-hardware-checklist.md`, in order, on PC 17.
+Next step: finalize the manual on the Mac. Everything needed is in `lab6-handoff-notes.md`
+(sections "Hardware session 2026-12-07", "Continuous keyboard teleoperation", "For the next
+manual revision" and "Open items after 2026-12-07"). A few hardware checks remain (listed there).
 
 Notes that stay with Lab 6 (all in `.claude/notes/`):
 - `lab6-handoff-notes.md`: design, simulation results, every unverified claim in the manual.
@@ -149,6 +154,9 @@ into the manual.
   only X and Y replaced. The camera is read as a USB webcam, pinned to 1280x720.
 - Lab 6 camera: a DIFFERENT mount from Lab 5: at the robot's right shoulder, 16 cm to -Y of
   the base, 34 cm above the table, pitched 42 degrees down, aimed 34 cm in front of the base.
+  On 12-07 Ryan matched it to the SimplerEnv Bridge frames
+  (`vla-octo\repo\data\bridge\bridge_real_eval_*.png`) with a live ghost overlay; the black
+  bench plays Bridge's wall. `lab6-camera-view-reference.png` is that view.
   The policy only works from the camera position its demonstrations were recorded from.
 - Lab 6 Python on PC 17: `C:\Users\924414657\vla-octo\win64\python\python.exe`, a standalone
   CPython 3.10.4 with TF 2.15, JAX 0.4.23 (CPU), flax, Octo and the `octo-base` weights in
@@ -158,7 +166,13 @@ into the manual.
   OutOfProcess Python keeps the modules it first imported until `terminate(pyenv)`.
 - Lab 6 server script: after a program was stopped in the middle of a blended move, the next
   waypoint command failed with "'wayPointTimes' is not initialized". The Lab 6 copy of the
-  script adds `resetTrajectoryParameters()` for this; it has not been compiled on the pendant.
+  script adds `resetTrajectoryParameters()` for this (compiles; the restart test is not done).
+  Since 12-07 it also runs speedJ in 10 ms slices in the main loop with a 0.25 s hold, for
+  `UR_TeleopLive`; the MathWorks client pulses the command register for only ~0.1 s per send.
+- Lab 6 camera mount and station values used on 12-07 (Bridge-matched view): start pose
+  `[-4.83 -108.19 -103.29 -59.07 89.64 175.13]`, grasp_z 0.100, pick area
+  `[0.26 0.42 -0.25 -0.04]`, square `[0.34 0.06]`. Keep X >= 0.26 on the -Y side: a move to
+  (0.20, -0.30) headed for the base mount (e-stop).
 - MATLAB on PC 17: R2024b Update 5 at `C:\Program Files\MATLAB\R2024b\bin`. Batch:
   `matlab -batch "cd('<folder>'); test_lab6_offline"`. Every batch log starts with a harmless
   Quanser QUARC `startup.m` error block. The `python` on PATH is the Microsoft Store stub;

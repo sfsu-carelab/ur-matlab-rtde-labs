@@ -23,6 +23,10 @@ global serverCommand = 0
 global executingCurrentTask = True
 global totalWaypoints = 0
 global readCurrentWaypointIndex = 0
+# Lab 6 live teleoperation: MATLAB raises the command flag only ~0.1 s per speedJ send, so
+# the last joint speed is held for speedHold cycles of 10 ms after each speedJ command.
+# MATLAB re-sends every ~0.1 s while a key is held; when it stops, the arm stops in ~0.25 s. The hold must be longer than MATLABs longest gap between sends (0.22 s measured; 0.15 s stuttered).
+global speedHold = 0
 
 # Gripper settings (2026-11-04). The PolyScope X plugin closes at the last force and speed
 # that were set, so set them here before every close/open. Both in percent: 0 percent force
@@ -167,7 +171,6 @@ end
 
 # Task3: Function to start the speedJ process
 def programSpeedJ():
-    textmsg("SpeedJ command started")
     if (serverCommand == 3):        
         # Reading joint values and parameters from input registers
         tempjPosition = [0,0,0,0,0,0]
@@ -187,8 +190,14 @@ def programSpeedJ():
         dT = tempDT
         exit_critical
 
-        speedj_thread = run speedThread()
-        join speedj_thread        
+        # Lab 6 live: no thread. A speedj inside a thread stops the arm when the thread ends,
+        # which made the motion stutter at every command. Here speedj runs in 10 ms slices in
+        # the main loop, and the main loop keeps the speed going for speedHold slices.
+        enter_critical
+        write_output_integer_register(1, 2)
+        exit_critical
+        speedj(jSpeed, a=acceleration, t=0.01)
+        global speedHold = 25
     end
 return True
 end
@@ -309,9 +318,19 @@ while executingCurrentTask:
     serverCommand = readServerCommand()    
 				
     # Enters the first condition while starting.
+    if (serverCommand != 0 and serverCommand != 3):
+        speedHold = 0
+    end
     if (serverCommand == 0):
-        resetTrajectoryParameters()
-        sync()
+        # no sync() after a speedj slice: the slice itself takes the time, and an idle control
+        # cycle between slices drops the speed to zero (hardware 12-07: a few mm/s at most)
+        if (speedHold > 0):
+            speedj(jSpeed, a=acceleration, t=0.01)
+            speedHold = speedHold - 1
+        else:
+            resetTrajectoryParameters()
+            sync()
+        end
     elif (serverCommand == 1):
         executingCurrentTask = programMoveJ()
         sync()
@@ -320,7 +339,6 @@ while executingCurrentTask:
         sync()
     elif (serverCommand == 3):
         executingCurrentTask = programSpeedJ()
-        sync()
     elif (serverCommand == 4):
         executingCurrentTask = programGrip()
         sync()

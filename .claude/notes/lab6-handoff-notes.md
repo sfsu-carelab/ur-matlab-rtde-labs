@@ -306,3 +306,81 @@ Open for Ryan:
 Defaults changed after the session (Ryan): `lab6_settings.m` `s.crop = [1 1 720 720]` (was 101;
 the simulated-station crop stays 101) and `s.box_margin = 0.03` (was 0.06; the margin is not
 stated in the manual). `make_lab6_figures.py` draws the Fig 2 crop at left = 1; fig2_view.png regenerated.
+
+## For the next manual revision (Ryan, 2026-12-07)
+1. Tighten the language: "demo"/"demonstration" ONLY for the human-recorded runs; "step" ONLY
+   for one action within a demo. (Policy runs are "runs"/"trials", never demos; pictures are not steps.)
+2. Give students a reference image from the Octo (Bridge) training set to compare against while
+   mounting the camera (e.g. `vla-octo\repo\data\bridge\bridge_real_eval_1.png`, the SimplerEnv
+   camera; check the licence before shipping it).
+3. Give students the ghost-overlay camera tool used on 12-07 (three panels: live frame with crop,
+   policy view with a Bridge frame ghosted over it, the Bridge frame; keys 1-4, g, [ ], s, q).
+   Source: `.claude/notes/lab6-cam-match-bridge-prototype.m` (prototype, PC 17 paths); it must move into the lab folder, read
+   `lab6_settings` (crop, camera name), and not depend on the vla-octo repo path.
+Order (Ryan): continuous teleoperation first, then the manual.
+
+## Continuous keyboard teleoperation, 2026-12-07 (afternoon, PC 17): `UR_TeleopLive.m`
+Ryan's idea: hold a key to move, record only while moving, pause to plan. Built and tested on
+the robot the same day. RESULT: 20 continuous demos -> head `live_20` (readout pass 4 min,
+3000 steps 75 s; val position error 12.5 mm, gripper 93% on 58 windows). Six `UR_RunPolicy`
+runs (`runs/run_20261207_1709..1716`): 5 of 6 put the block in or at the square (3 inside,
+2 on the edge); run 4 closed at the block and opened over the square but the block ended mid-
+sheet (dropped on the way). It picked at a different spot every run. Ryan: "worked like a charm".
+It releases 9 to 12 cm above the table (copied from the demos): tell students to lower the block
+before opening. head_10 (10 key-press demos) was "pretty close"; live_20 is clearly better.
+(Not a controlled comparison: 10 vs 20 demos, different recorder.)
+
+How it works: joint speeds via `sendSpeedJCommands` (MathWorks API, server command 3), the
+Cartesian speed converted with `geometricJacobian` of `ur.RigidBodyTree` (tool keeps pointing
+down), 4 cm/s (Shift 1 cm/s), every joint capped at 0.6 rad/s, each direction zeroed 0.45 s
+before the allowed box edge. A step is recorded every s.step (2 cm) of travel and at every stop
+(>= 5 mm); pictures every s.exec_steps steps, kept in memory and written after the demo. Same
+ep_### format as UR_TeleopDemos, so UR_FineTune and UR_RunPolicy are unchanged. Stuck-key
+guard: a key counts as held only while its auto-repeat keeps arriving (1.2 s).
+
+What we learned on the way (every finding is on hardware):
+1. speedJ does NOT follow the speed slider? At 100% a 0.1 rad/s command gave 5.7 deg/s; not
+   checked at 25%. OPEN.
+2. The MathWorks client pulses the server command register: `sharedRTDEInterface.sendSpeedJCommands`
+   writes cmd 3, pauses ~0.1 s, writes cmd 0. The stock server ran each speedj in a thread with
+   join, so it saw a new command only after the old one ended and often found cmd 0: stutter
+   whose period equalled the command length (0.35, 0.06, 0.1 s tried).
+3. A speedj in a thread stops the arm when the thread ends.
+4. An idle sync() between 10 ms speedj slices drops the speed to near zero (a few mm/s).
+5. Server hold must exceed MATLAB's longest gap between sends: 0.15 s stuttered, 0.25 s works.
+6. MATLAB loop: two RTDE reads per pass (readJointConfiguration + readCartesianPose) made a pass
+   ~0.24 s, so a picture pass (0.30 s) outran the hold: stutter every picture (~1.5 s). Fixed by
+   one read per pass and the pose from `getTransform` on the same model.
+7. Stopping from the KeyReleaseFcn callback (to cut coasting) interleaved with the main loop's
+   sends: stop, move again, stop. Reverted. Coasting after release is about 1 cm at 4 cm/s.
+
+Server script (`labs/lab6-vla-fine-tuning/URServerScript_Robotiq2F_PolyScopeX.script`, now the
+Lab 6 copy in the repo, also on Ryan's USB as `..._Lab6.script`): programSpeedJ runs speedj
+directly in 10 ms slices (no thread, no textmsg), sets output register 1 = 2 at once, and arms
+`speedHold = 25`; the main loop keeps the last speed in 10 ms slices while cmd is 0 and the hold
+lasts (no sync() between slices); any command other than 0 and 3 clears the hold. Movej,
+waypoints and the gripper are unchanged. Compiled and played on PolyScope X; UR_RunPolicy and
+UR_TeleopLive ran on it. `resetTrajectoryParameters()` before the loop is still there.
+
+The lab-folder `UR_TeleopLive.m` is the cleaned prototype (settings, typed task sentence, typed
+yes, demo folder s.demoFolder, refuses the simulated station, no diagnostics). The cleaned
+version itself has NOT run yet; the prototype that ran is the same loop.
+
+## Open items after 2026-12-07
+- Run the lab-folder `UR_TeleopLive` once on the robot (the cleaned version is untested).
+- `UR_TeleopDemos` (key press) and `UR_RunPolicy` with the NEW server script: UR_RunPolicy ran
+  on it; UR_TeleopDemos has not been run on it.
+- speedJ and the 25% slider: does the slider slow `UR_TeleopLive`? If not, 4 cm/s is the real
+  speed for students; decide whether that is acceptable.
+- Simulated station: `UR_TeleopLive` refuses it (Lab6Sim has no speed control). Appendix A keeps
+  UR_TeleopDemos, or add a speed mode to lab6_sim.py.
+- The stop/restart (`wayPointTimes`) test of the server script: still not done.
+- Release height: students should lower the block before opening (manual wording).
+- Manual (on the Mac): continuous recording as the main route, key-press UR_TeleopDemos as the
+  fallback; students load the Lab 6 server script into a Script node before the lab; Ryan's
+  wording rules (demo/demonstration vs step); Bridge reference image; ghost-overlay camera tool
+  (`.claude/notes/lab6-cam-match-bridge-prototype.m`); new Fig 2; measured times (pretrained
+  ~0.2 s per picture after an 8 s first; key-press demo 80 to 100 s; fine-tuning 3 to 5.5 min).
+- Pick area 16 x 21 cm and the square on the +Y side differ from the manual's 14 x 12 cm.
+- `UR_TeleopDemos`: "press Enter first" message when arrows arrive at the place-the-block prompt.
+- Accessible Qualtrics variant of the Lab 6 feedback form (old item).
