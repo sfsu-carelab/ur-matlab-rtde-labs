@@ -35,6 +35,7 @@ Lab 2 - MATLAB + RTDE Setup
 Lab 3 - Forward Kinematics
 Lab 4 - Pick-and-Place
 Lab 5 - Vision-Guided Pick-and-Place
+Lab 6 - Fine-Tuning a VLA Policy
 
 [[Question:DB]]
 [[ID:PRIOR_INTRO]]
@@ -128,6 +129,16 @@ Build an automated pick-and-place task (including vision, if you did Lab 5)
 4
 5 - Very high
 
+[[Question:MC:SingleAnswer:Horizontal]]
+[[ID:RETRO_BEFORE_7]]
+Fine-tune and evaluate a learned robot policy from my own demonstrations (if you did Lab 6)
+[[Choices]]
+1 - Very low
+2
+3 - Moderate
+4
+5 - Very high
+
 [[PageBreak]]
 
 [[Block:C - Skills after the series]]
@@ -189,6 +200,16 @@ Relate kinematics theory (frames, forward kinematics) to a physical robot
 [[Question:MC:SingleAnswer:Horizontal]]
 [[ID:RETRO_NOW_6]]
 Build an automated pick-and-place task (including vision, if you did Lab 5)
+[[Choices]]
+1 - Very low
+2
+3 - Moderate
+4
+5 - Very high
+
+[[Question:MC:SingleAnswer:Horizontal]]
+[[ID:RETRO_NOW_7]]
+Fine-tune and evaluate a learned robot policy from my own demonstrations (if you did Lab 6)
 [[Choices]]
 1 - Very low
 2
@@ -301,6 +322,7 @@ Lab 2 - MATLAB + RTDE Setup
 Lab 3 - Forward Kinematics
 Lab 4 - Pick-and-Place
 Lab 5 - Vision-Guided Pick-and-Place
+Lab 6 - Fine-Tuning a VLA Policy
 
 [[Question:MC:SingleAnswer:Vertical]]
 [[ID:LEASTVAL]]
@@ -311,6 +333,7 @@ Lab 2 - MATLAB + RTDE Setup
 Lab 3 - Forward Kinematics
 Lab 4 - Pick-and-Place
 Lab 5 - Vision-Guided Pick-and-Place
+Lab 6 - Fine-Tuning a VLA Policy
 
 [[Question:DB]]
 [[ID:ORDER_INTRO]]

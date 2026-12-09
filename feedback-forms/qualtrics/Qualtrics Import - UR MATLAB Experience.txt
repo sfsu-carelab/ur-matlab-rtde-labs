@@ -35,6 +35,7 @@ Lab 2 - MATLAB + RTDE Setup
 Lab 3 - Forward Kinematics
 Lab 4 - Pick-and-Place
 Lab 5 - Vision-Guided Pick-and-Place
+Lab 6 - Fine-Tuning a VLA Policy
 
 [[Question:Matrix]]
 [[ID:PRIOR]]
@@ -63,6 +64,7 @@ Connect a PC to a robot and troubleshoot the connection
 Control a robot from MATLAB over RTDE
 Relate kinematics theory (frames, forward kinematics) to a physical robot
 Build an automated pick-and-place task (including vision, if you did Lab 5)
+Fine-tune and evaluate a learned robot policy from my own demonstrations (if you did Lab 6)
 [[Answers]]
 1 - Very low
 2
@@ -80,6 +82,7 @@ Connect a PC to a robot and troubleshoot the connection
 Control a robot from MATLAB over RTDE
 Relate kinematics theory (frames, forward kinematics) to a physical robot
 Build an automated pick-and-place task (including vision, if you did Lab 5)
+Fine-tune and evaluate a learned robot policy from my own demonstrations (if you did Lab 6)
 [[Answers]]
 1 - Very low
 2
@@ -136,6 +139,7 @@ Lab 2 - MATLAB + RTDE Setup
 Lab 3 - Forward Kinematics
 Lab 4 - Pick-and-Place
 Lab 5 - Vision-Guided Pick-and-Place
+Lab 6 - Fine-Tuning a VLA Policy
 
 [[Question:MC:SingleAnswer:Vertical]]
 [[ID:LEASTVAL]]
@@ -146,6 +150,7 @@ Lab 2 - MATLAB + RTDE Setup
 Lab 3 - Forward Kinematics
 Lab 4 - Pick-and-Place
 Lab 5 - Vision-Guided Pick-and-Place
+Lab 6 - Fine-Tuning a VLA Policy
 
 [[Question:Matrix]]
 [[ID:ORDER]]

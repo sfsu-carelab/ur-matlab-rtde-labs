@@ -36,7 +36,7 @@ Qualtrics' LEGACY survey-taking experience. Two ways to resolve it:
    Matrix questions ARE compliant there (checked to WCAG 2.2 AA). Also set
    each matrix question to Mobile friendly. Then re-run the checker.
 
-2. OR import the versions in "accessible - no matrix questions/" instead:
+2. OR import the versions in "accessible/" instead:
    identical content, but every scale statement is its own horizontal
    radio-button question (an accessible type in every experience), with the
    scale legend shown once above each group. Data columns become LO_1, LO_2,
