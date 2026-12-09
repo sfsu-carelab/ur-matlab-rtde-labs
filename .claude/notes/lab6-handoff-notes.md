@@ -575,3 +575,8 @@ has no example column. Mac tests: four orientations with a stand-in robot and a 
 Demonstration places (Ryan, 12-09): `UR_TeleopLive` and `UR_TeleopDemos` no longer name a spot
 for the block; students choose a new place in the pick area for every demonstration. The spots
 1 to 9 of Figure 4a remain the test positions of Tables 3, 7 and 8 and an example of a good spread.
+
+Test places free too (Ryan, 12-09): Tables 3, 7 and 8 have a column "Where the block was" in
+place of numbered spots; Table 8 holds only the five trials of `head_5`, whose rate is compared
+with the rate of Table 7. The circles of Figure 4a carry no numbers. The one insight to keep:
+more, well varied demonstrations give a better success rate.

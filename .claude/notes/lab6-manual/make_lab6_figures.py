@@ -129,7 +129,7 @@ for (yy, xx) in [(a[2], a[0]), (a[2], a[1]), (a[3], a[0]), (a[3], a[1])]: ax.plo
 k = 0
 for xx in SPOT_X:
     for yy in SPOT_Y:
-        k += 1; ax.add_patch(Circle((yy, xx), 0.014, fc="white", ec=GREEN, lw=0.9)); ax.text(yy, xx, str(k), ha="center", va="center", fontsize=7, color=GREEN)
+        k += 1; ax.add_patch(Circle((yy, xx), 0.014, fc="white", ec=GREEN, lw=0.9)); pass
 ax.add_patch(Rectangle((t[1] - 0.04, t[0] - 0.04), 0.08, 0.08, fill=False, ec="k", lw=1.8)); ax.text(t[1], t[0], "square", ha="center", va="center", fontsize=6.5)
 ax.plot(s0[1], s0[0], "x", color=BLUE, ms=7, mew=2); ax.annotate("start", xy=(s0[1] - 0.006, s0[0]), xytext=(a[2] - 0.085, s0[0] - 0.035), fontsize=7.5, color=BLUE, ha="center", va="center", arrowprops=dict(arrowstyle="-", color=BLUE, lw=0.6))
 ax.annotate("", xy=(a[3] - 0.02, a[0] - m), xytext=(a[3] - 0.02, a[0]), arrowprops=dict(arrowstyle="<->", color=RED, lw=0.9, shrinkA=0, shrinkB=0))
