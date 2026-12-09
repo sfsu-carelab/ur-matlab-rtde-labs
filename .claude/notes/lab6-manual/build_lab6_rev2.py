@@ -209,7 +209,8 @@ add(P(''))
 
 # ===================================================================================== PART 2
 add(H1('Part 2 - The Pretrained Policy'))
-add(P('You now run Octo exactly as it was downloaded. The purpose is to see what a pretrained policy does on a robot that it was not trained on, and to have a baseline for Part 5.'))
+add(P('You now run Octo exactly as it was downloaded, on a robot that it was not trained on.'))
+add(P('**The pretrained policy is NOT expected to complete the task. That is not a mistake at your station. The purpose of this part is to record what the pretrained policy does, so that you can compare it with the fine-tuned policy in Part 5.**'))
 add(H2('Task 3: Run the Pretrained Policy'))
 n = newlist()
 add(step('Check that the server program is playing (Green) and that the speed slider is at 25%. Put the block somewhere in the pick area, with its faces parallel to the sides of the square.', n))
@@ -230,7 +231,7 @@ add(tcap('Table 3', 'Runs of the pretrained policy'))
 add(table([650, 800, 2300, 1300, 1100, 2490], ['Run', 'Where the block was', 'Sentence', 'First motion was toward the block (yes/no)', 'Grasped (yes/no)', 'Why the run ended (printed), and what you saw'],
           [['1', '', 'as typed in step 3', '', '', ''], ['2', '', 'as typed in step 3', '', '', ''], ['3', '', 'as typed in step 3', '', '', ''], ['4', 'as in run 1', '', '', '', ''], ['5', 'as in run 1', '', '', '', '']]))
 add(P(''))
-add(P('The pretrained policy moves the gripper with a purpose, for example toward the block or toward the square, which shows that it finds things in the picture. It does not complete the task. Keep your notes: Assessment Question 1 asks you to explain what you saw.'))
+add(P('The pretrained policy moves the gripper with a purpose, for example toward the block or toward the square, which shows that it finds things in the picture. **It is not expected to complete the task, so do not try to make it work.** Keep your notes: you compare them with the fine-tuned policy in Part 5, and Assessment Question 1 asks you to explain what you saw.'))
 
 # ===================================================================================== PART 3
 add(H1('Part 3 - Record Demonstrations'))
