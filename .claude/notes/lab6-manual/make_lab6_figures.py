@@ -82,7 +82,7 @@ ax.add_patch(Rectangle((-0.064, 0), 0.128, 0.15, fc="#BBBBBB", ec=GREY)); ax.tex
 ax.add_patch(Rectangle((-0.0125, CAM[2] - 0.02), 0.07, 0.035, fc=ORANGE, ec="k", angle=-42, rotation_point=(0.0, CAM[2]))); ax.text(-0.03, CAM[2] + 0.03, "camera", fontsize=8, color=ORANGE, ha="center", fontweight="bold")
 ax.plot([0.0, 0.34 / np.cos(yaw) * 1.0], [CAM[2], 0], color=ORANGE, lw=1.2, ls="--")
 ax.plot([0.0, 0.14], [CAM[2], CAM[2]], ":", color=GREY, lw=0.8)
-ax.add_patch(Wedge((0, CAM[2]), 0.11, -42, 0, fill=False, ec=ORANGE, lw=1)); ax.text(0.125, CAM[2] - 0.05, "about 42°", color=ORANGE, fontsize=8)
+ax.add_patch(Wedge((0, CAM[2]), 0.11, -42, 0, fill=False, ec=ORANGE, lw=1)); ax.text(0.125, CAM[2] - 0.05, "about 45°", color=ORANGE, fontsize=8)
 ax.annotate("", xy=(-0.1, CAM[2]), xytext=(-0.1, 0), arrowprops=dict(arrowstyle="<->", color="k")); ax.text(-0.11, CAM[2] / 2, "about 34 cm", ha="right", va="center", fontsize=8, rotation=90)
 ax.plot([-0.11, 0], [CAM[2], CAM[2]], ":", color="k", lw=0.6)
 ax.add_patch(Rectangle((0.17, 0), 0.33, 0.004, fc="white", ec="#999999")); ax.text(0.335, -0.012, "white sheet", ha="center", va="top", fontsize=7.5, color=GREY)
@@ -106,6 +106,16 @@ crop = real[c[1] - 1:c[1] - 1 + c[3], c[0] - 1:c[0] - 1 + c[2]]
 axs[1].imshow(np.asarray(Image.fromarray(crop).resize((256, 256), Image.LANCZOS)), interpolation="nearest")
 axs[1].set_title("(b) what the policy sees, 256 x 256 pixels", fontsize=9); axs[1].axis("off")
 fig.tight_layout(); fig.savefig(f"{OUT}/fig3_view.png", dpi=200, bbox_inches="tight"); plt.close(fig)
+
+# ------------------------------------------------------------------ Figure 3, second row: the Octo reference image and the lined-up ghost
+octo = np.asarray(Image.open(f"{HERE}/../../../labs/lab6-vla-fine-tuning/lab6_octo_view.png").convert("RGB"))
+mix = (0.5 * crop.astype(float) + 0.5 * octo.astype(float)).astype(np.uint8)
+fig, axs = plt.subplots(1, 2, figsize=(6.2, 3.2))
+axs[0].imshow(octo); axs[0].set_title("(c) the Octo reference image", fontsize=9); axs[0].axis("off")
+axs[1].imshow(mix); axs[1].set_title("(d) lined up: the ghost over your picture", fontsize=9); axs[1].axis("off")
+note(axs[1], "white sheet on\nthe ghost table", (420, 470), (500, 640))
+note(axs[1], "gripper above\nthe table", (330, 300), (560, 150))
+fig.tight_layout(); fig.savefig(f"{OUT}/fig3b_ghost.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 
 # ------------------------------------------------------------------ Figure 4: the station layout and the allowed box
 fig, axs = plt.subplots(1, 2, figsize=(7.6, 3.9), gridspec_kw={"width_ratios": [1.45, 1]})

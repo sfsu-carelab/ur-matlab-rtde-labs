@@ -52,7 +52,7 @@ current revision: build any later revision on it.
 | 3 Forward kinematics (PoE) | `labs/lab3-forward-kinematics` | `UR_FK_Lab.m` + helpers, `run_self_tests.p` | done, verified on hardware |
 | 4 Pick and place | `labs/lab4-pick-and-place` | `UR_PickPlace_Lab.m`, `check_waypoints.p` | done, MATLAB half verified on hardware |
 | 5 Vision-guided pick | `labs/lab5-vision-guided-pick` | `lab5_settings.m` (the only student-edited file), `UR_VisionPick_Lab.m`, `UR_CalibrateCamera.m`, `UR_GoTo.m`, `measure_color.m` + helpers | done, verified on hardware (manual Rev5) |
-| 6 Fine-tuning a VLA policy | `labs/lab6-vla-fine-tuning` | `lab6_settings.m` (the only student-edited file), `UR_GoToStart.m`, `UR_MeasureStation.m`, `UR_RunPolicy.m`, `UR_TeleopLive.m`, `UR_TeleopDemos.m`, `UR_RecordDemos.m`, `UR_FineTune.m`, `UR_Where.m`, `lab6_view.m` (+ `lab6_reference_view.png`), `lab6_station_turn.m`, `test_lab6_offline.m`, `lab6_setup_python.m` + helpers, and `lab6_policy.py`, `lab6_finetune.py`, `lab6_sim.py` | IN PROGRESS, see below |
+| 6 Fine-tuning a VLA policy | `labs/lab6-vla-fine-tuning` | `lab6_settings.m` (the only student-edited file), `UR_GoToStart.m`, `UR_MeasureStation.m`, `UR_RunPolicy.m`, `UR_TeleopLive.m`, `UR_TeleopDemos.m`, `UR_RecordDemos.m`, `UR_FineTune.m`, `UR_Where.m`, `lab6_view.m` (+ `lab6_octo_view.png`, the ghost), `lab6_station_turn.m`, `test_lab6_offline.m`, `lab6_setup_python.m` + helpers, and `lab6_policy.py`, `lab6_finetune.py`, `lab6_sim.py` | IN PROGRESS, see below |
 
 Labs 1 to 5 are finished. Do not change them unless Ryan asks.
 
@@ -74,7 +74,8 @@ key-press `UR_TeleopDemos` stays in the folder as the fallback. Students load th
 script (it now holds joint speeds for `UR_TeleopLive`, see the notes) into a Script node on the
 pendant before the lab. Defaults: `s.crop = [1 1 720 720]`, `s.box_margin = 0.03`.
 
-Manual Rev2 was written on the Mac on 2026-12-07 (after Dr. Quintero's Rev1 comments), with
+Manual Rev3 (2026-12-09, after the first student session: looser camera line-up against the
+Octo reference image, crop moved with arrow keys in `lab6_view`) follows Rev2. Manual Rev2 was written on the Mac on 2026-12-07 (after Dr. Quintero's Rev1 comments), with
 three script changes that have NOT run on the robot yet: `UR_GoToStart`, `UR_MeasureStation`
 (it also records the start pose, which each station measures itself) and the live `lab6_view`
 with the ghost. Next step: the hardware checks listed in

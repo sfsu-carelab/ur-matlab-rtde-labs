@@ -510,3 +510,41 @@ fingers); the setup downloads about 3 GB into `~/vla-octo` and needs no admin ri
   (`lab6-cam-match-bridge-prototype.m`, which ran on PC 17); the rewritten file itself has only
   run against a stand-in camera.
 
+
+## After the first student session (2026-12-08), review on 2026-12-09
+
+Student feedback (Ryan): "Be more specific on experimental setup for the camera" and "Better
+cropping procedure/explanation". Review of Rev2 found real gaps behind both:
+- Task 1 step 7 told students to match "the edges of the table and the robot base" to the ghost.
+  The robot base is NOT in the reference picture (the arm enters from the top left), and table
+  edges differ from station to station. They were also told to ignore the gripper. So there was
+  no usable landmark.
+- The reference picture was probably taken before the 12-07 start pose and layout were chosen
+  (the mount was matched first, the work area was moved toward -Y afterwards), so its gripper is
+  not at the start pose and it shows no square or pick-area dots.
+- Figure 2 gives the SimplerEnv design numbers (16 cm, 34 cm, 42 degrees), not measurements of
+  our mount; forward/back position and turn angle are missing. The start pose (0.33, -0.16) sits
+  left of centre in the picture, which does not fit "27 degrees toward +Y" from Y = -0.16.
+- Crop: the manual covers only "cut off at the right", by edit-save-rerun, and never shows a
+  correct final view.
+Done on the Mac (uncommitted): `lab6_view` slides the crop with the left/right arrow keys
+(20 px, 5 with Shift), shows `s.crop = [...]` in the title and prints the line on exit. Tested
+with a stand-in camera; checkcode clean.
+
+Ryan's direction, 12-09 (supersedes "make the camera part exact"): do NOT make students line the
+camera up precisely; fine-tuning on their own demonstrations absorbs small differences, and the
+step should take a few minutes. The ghost is the OCTO reference image (the Bridge evaluation
+table, `bridge_real_eval_1.png` of mathworks/robot-vla-simulink, originally SimplerEnv), as on
+12-07: students roughly line their white sheet up with the ghost table; the gripper only "in
+general". Wording such as "within the width of a finger" and "if the two pictures do not match"
+was too tight and is gone. Figure 2 says "about 45 degrees", all numbers approximate.
+Manual Rev3 (same build script, output name `_Rev3`): Camera Setup bullet loosened; Figure 3
+keeps (a), (b) and gains (c) the Octo reference image and (d) the lined-up ghost
+(`figures/fig3b_ghost.png`); Task 1 steps 6 to 9 = view, rough line-up (camera or sheet),
+tighten and tape, q; the sheet is taped in Task 1 (the "18 cm" estimate is gone); Task 2 ends
+with a crop step that says why a crop exists and uses the arrow keys.
+Code: `lab6_view` lays `lab6_octo_view.png` (720 x 720) over the CROP panel, as the 12-07
+prototype did; `lab6_reference_view.png` left the lab folder (the notes copy feeds Figure 3).
+Tested with a stand-in camera only. The image is third-party: the attribution is in the
+Figure 3 caption and in the help text of `lab6_view`.
+
