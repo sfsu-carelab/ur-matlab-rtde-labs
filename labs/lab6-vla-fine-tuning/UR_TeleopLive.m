@@ -102,10 +102,9 @@ function UR_TeleopLive(nDemos)
     nSaved = 0;
     quit = false;
     while e < first + nDemos && ~quit
-        % ---- 1. the block goes to a new spot ------------------------------------------
-        spot = mod(e - 1, 9) + 1;            % the spots 1 to 9 of the pick area, in turn (Figure 4a of the manual)
-        show(fig, rig.picture(), sprintf('demonstration %d: put the block near spot %d of the pick area, step back, press Enter', e, spot));
-        fprintf('  Demonstration %d: put the block near spot %d of the pick area, step back, then press Enter in the figure window.\n', e, spot);
+        % ---- 1. the block goes to a new place ------------------------------------------
+        show(fig, rig.picture(), sprintf('demonstration %d: put the block at a new place in the pick area, step back, press Enter', e));
+        fprintf('  Demonstration %d: put the block at a new place in the pick area, step back, then press Enter in the figure window.\n', e);
         if strcmp(wait_tap(fig, {'return', 'q'}), 'q'), break; end
 
         % ---- 2. a start position, a little different every time -----------------------

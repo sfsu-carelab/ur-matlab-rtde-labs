@@ -571,3 +571,7 @@ the yellow square of `lab6_view`, Align skill, then the seven places with dots, 
 square, `UR_GoToStart`, crop check. Figure 4a has no dimensions and is "an example"; Table 2
 has no example column. Mac tests: four orientations with a stand-in robot and a stand-in
 `input`, checkcode 0 messages in 22 files, offline test passes. Not run on hardware.
+
+Demonstration places (Ryan, 12-09): `UR_TeleopLive` and `UR_TeleopDemos` no longer name a spot
+for the block; students choose a new place in the pick area for every demonstration. The spots
+1 to 9 of Figure 4a remain the test positions of Tables 3, 7 and 8 and an example of a good spread.

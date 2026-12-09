@@ -88,7 +88,7 @@ function UR_TeleopDemos(nEpisodes)
     e = first;
     quit = false;
     while e < first + nEpisodes && ~quit
-        % ---- 1. the block goes to a new spot ------------------------------------------
+        % ---- 1. the block goes to a new place ------------------------------------------
         if rig.isSim
             if isempty(cells), cells = randperm(9); end
             c = cells(1); cells(1) = [];
@@ -96,9 +96,8 @@ function UR_TeleopDemos(nEpisodes)
             a = s.pick_area;
             rig.simPlaceCube([a(1) + (cx + rand) * (a(2) - a(1)) / 3, a(3) + (cy + rand) * (a(4) - a(3)) / 3]);
         else
-            spot = mod(e - 1, 9) + 1;        % the spots 1 to 9 of the pick area, in turn (Figure 4a of the manual)
-            show(fig, rig.picture(), sprintf('demonstration %d: put the block near spot %d of the pick area, step back, press Enter', e, spot));
-            fprintf('  Demonstration %d: put the block near spot %d of the pick area, step back, then press Enter in the figure window.\n', e, spot);
+            show(fig, rig.picture(), sprintf('demonstration %d: put the block at a new place in the pick area, step back, press Enter', e));
+            fprintf('  Demonstration %d: put the block at a new place in the pick area, step back, then press Enter in the figure window.\n', e);
             key = '';
             while ~any(strcmp(key, {'return', 'q'}))
                 key = next_key(fig);
