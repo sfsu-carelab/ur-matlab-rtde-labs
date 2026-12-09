@@ -126,7 +126,6 @@ ax.add_patch(Rectangle((min(ys) - m, min(xs) - m), max(ys) - min(ys) + 2 * m, ma
 ax.text(min(ys) - m, min(xs) - m - 0.008, "allowed box", fontsize=8, color=RED, ha="right", va="top")
 ax.add_patch(Rectangle((a[2], a[0]), a[3] - a[2], a[1] - a[0], fc="#E2F0D9", ec=GREEN, lw=1.3)); ax.text((SPOT_Y[0] + SPOT_Y[1]) / 2, (SPOT_X[0] + SPOT_X[1]) / 2, "pick area", ha="center", va="center", fontsize=7, color=GREEN)
 for (yy, xx) in [(a[2], a[0]), (a[2], a[1]), (a[3], a[0]), (a[3], a[1])]: ax.plot(yy, xx, "o", color="k", ms=3.5)
-ax.text(a[2] - 0.008, a[0] - 0.006, "A", fontsize=9, fontweight="bold", ha="left", va="top"); ax.text(a[3] + 0.006, a[1] + 0.004, "B", fontsize=9, fontweight="bold", ha="right", va="bottom")
 k = 0
 for xx in SPOT_X:
     for yy in SPOT_Y:
@@ -135,18 +134,11 @@ ax.add_patch(Rectangle((t[1] - 0.04, t[0] - 0.04), 0.08, 0.08, fill=False, ec="k
 ax.plot(s0[1], s0[0], "x", color=BLUE, ms=7, mew=2); ax.annotate("start", xy=(s0[1] - 0.006, s0[0]), xytext=(a[2] - 0.085, s0[0] - 0.035), fontsize=7.5, color=BLUE, ha="center", va="center", arrowprops=dict(arrowstyle="-", color=BLUE, lw=0.6))
 ax.annotate("", xy=(a[3] - 0.02, a[0] - m), xytext=(a[3] - 0.02, a[0]), arrowprops=dict(arrowstyle="<->", color=RED, lw=0.9, shrinkA=0, shrinkB=0))
 ax.annotate("margin 3 cm", xy=(a[3] - 0.02, a[0] - m / 2), xytext=(0.13, 0.20), fontsize=7, color=RED, ha="center", va="center", arrowprops=dict(arrowstyle="-", color=RED, lw=0.6))
-ax.text(a[3] + 0.006, a[0] - 0.004, "C", fontsize=8, ha="right", va="top"); ax.text(a[2] - 0.008, a[1] + 0.004, "D", fontsize=8, ha="left", va="bottom")
-ax.annotate("", xy=(a[2], a[1] + 0.065), xytext=(a[3], a[1] + 0.065), arrowprops=dict(arrowstyle="<->", color="k", lw=0.9)); ax.text((a[2] + a[3]) / 2, a[1] + 0.069, "21 cm", ha="center", va="bottom", fontsize=7.5)
-ax.annotate("", xy=(a[2] - 0.05, a[0]), xytext=(a[2] - 0.05, a[1]), arrowprops=dict(arrowstyle="<->", color="k", lw=0.9)); ax.text(a[2] - 0.056, (a[0] + a[1]) / 2, "16 cm", ha="left", va="center", fontsize=7.5, rotation=90)
-ax.annotate("", xy=(a[3], a[1] + 0.065), xytext=(t[1], a[1] + 0.065), arrowprops=dict(arrowstyle="<->", color="k", lw=0.9)); ax.text((a[3] + t[1]) / 2, a[1] + 0.069, "10 cm", ha="center", va="bottom", fontsize=7.5)
-ax.plot([t[1], t[1]], [t[0] + 0.04, a[1] + 0.07], ":", color="k", lw=0.6); ax.plot([a[3], a[3]], [a[1], a[1] + 0.07], ":", color="k", lw=0.6); ax.plot([a[2], a[2]], [a[1], a[1] + 0.07], ":", color="k", lw=0.6)
-ax.annotate("", xy=(0.19, 0), xytext=(0.19, a[0]), arrowprops=dict(arrowstyle="<->", color="k", lw=0.9)); ax.text(0.196, a[0] / 2, "26 cm", ha="right", va="center", fontsize=7.5, rotation=90)
-ax.plot([0.2, a[3]], [a[0], a[0]], ":", color="k", lw=0.6); ax.plot([0.2, 0.07], [0, 0], ":", color="k", lw=0.6)
 ax.add_patch(Circle((0, 0), 0.064, fc="#BBBBBB", ec=GREY)); ax.text(0.0, 0.0, "robot\nbase", ha="center", va="center", fontsize=7)
 ax.add_patch(Rectangle((CAM[1] - 0.045, CAM[0] - 0.0125), 0.09, 0.025, fc=ORANGE, ec="k", angle=-27, rotation_point="center")); ax.text(CAM[1] - 0.06, CAM[0], "camera", fontsize=7.5, color=ORANGE, ha="left", va="center")
 ax.add_patch(FancyArrowPatch((0, 0.075), (0, 0.17), arrowstyle="-|>", mutation_scale=10, color=BLUE, lw=1.5)); ax.text(0.012, 0.165, "forward", color=BLUE, fontsize=8, ha="right", fontweight="bold")
 ax.add_patch(FancyArrowPatch((0.07, 0), (0.16, 0), arrowstyle="-|>", mutation_scale=10, color=BLUE, lw=1.5)); ax.text(0.16, 0.012, "left", color=BLUE, fontsize=8, ha="left", fontweight="bold")
-ax.set_xlim(0.24, -0.43); ax.set_ylim(-0.08, 0.55); ax.set_aspect("equal"); ax.axis("off"); ax.set_title("(a) from above (recommended layout)", fontsize=9)
+ax.set_xlim(0.24, -0.43); ax.set_ylim(-0.08, 0.55); ax.set_aspect("equal"); ax.axis("off"); ax.set_title("(a) from above (an example)", fontsize=9)
 ax = axs[1]; ax.plot([0, 1], [0, 0], "k", lw=2); ax.text(0.98, -0.012, "table", ha="right", va="top", fontsize=8)
 gx, tip = 0.70, 0.015                      # fingertips 15 mm above the table, around the block
 zg = tip + 0.085 + 0.05                    # height of the flange in that position = s.grasp_z

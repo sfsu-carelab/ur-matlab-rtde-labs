@@ -56,10 +56,10 @@ function s = lab6_settings()
     %% ====================================================================
     %  TASK 2 - STATION VALUES
     %  ====================================================================
-    %  UR_MeasureStation guides you through the measurements and prints the four
-    %  lines to paste here:
+    %  UR_MeasureStation reads the robot at the places that you choose and prints
+    %  the four lines to paste here:
     %  start_pose: joint angles in degrees. Tool pointing straight down, above the
-    %              middle of the pick area, fingertips about 9 cm above the table.
+    %              sheet and in view of the camera. You choose it.
     %              UR_GoToStart moves the robot back to it.
     %  grasp_z:    flange Z in METERS with the open fingers around the block,
     %              fingertips about 15 mm above the table.

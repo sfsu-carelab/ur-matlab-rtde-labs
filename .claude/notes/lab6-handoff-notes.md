@@ -548,3 +548,26 @@ prototype did; `lab6_reference_view.png` left the lab folder (the notes copy fee
 Tested with a stand-in camera only. The image is third-party: the attribution is in the
 Figure 3 caption and in the help text of `lab6_view`.
 
+
+Start pose by Freedrive (Ryan, 12-09): the manual no longer gives joint values for the start
+pose, because the stations differ. Students Freedrive the arm to a start pose above the right
+half of the sheet (30 to 35 cm from the base, fingertips about 9 cm up, fingers side by side as
+seen from the camera), then hold the Smart Skill "Align Z to Nearest Axis" (Move > Smart Skills;
+name from the PolyScope X handbook, Ryan called it "align to surface": confirm on the pendant)
+so that the tool points straight down, then press Enter in the `UR_MeasureStation` map. The
+script still refuses a tool that is more than 2 degrees off and now names the smart skill.
+`lab6_station_turn` takes the base axis nearest to the start direction (the 26 degree offset is
+gone), so any start pose within 45 degrees of straight ahead gives the right orientation.
+Mac tests: four orientations with a stand-in robot, checkcode 0 messages, offline test passes.
+
+Task 2 made simple (Ryan, 12-09, later the same day): "all we need is 2 things: camera in right
+view and a drawn workspace (pick area plus square)". No recommended layout, no cm positions, no
+map. `UR_MeasureStation` is now a plain Command Window script: it asks for seven places (start
+pose, grasp height, four corners of the pick area, the square), reads the robot at each Enter
+(`b` = back, `q` = stop), keeps the old plausibility CHECKs and prints the four lines. The
+pick area is the rectangle inside the four corners; a CHECK refuses corners that are more than
+2 cm away from a rectangle along base X and Y. Manual Task 2: Freedrive to a start pose inside
+the yellow square of `lab6_view`, Align skill, then the seven places with dots, then draw the
+square, `UR_GoToStart`, crop check. Figure 4a has no dimensions and is "an example"; Table 2
+has no example column. Mac tests: four orientations with a stand-in robot and a stand-in
+`input`, checkcode 0 messages in 22 files, offline test passes. Not run on hardware.
