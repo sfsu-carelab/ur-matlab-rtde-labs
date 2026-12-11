@@ -54,7 +54,7 @@ function UR_CalibrateCamera()
         q = readJointConfiguration(ur);
         fprintf('\n  Connected to %s. Joints (deg): [%s]\n', s.robotIP, ...
             join(string(round(rad2deg(q), 1)), ', '));
-        % 2026-11-30 (Ryan): the script opens the gripper itself, so that nobody has to do it
+        % The script opens the gripper itself, so that nobody has to do it
         % from the Robotiq screen. The server script activates the gripper before opening it.
         fprintf('  Opening the gripper...\n');
         if ~open_gripper(ur)
@@ -147,7 +147,7 @@ function UR_CalibrateCamera()
             p = readCartesianPose(ur);
             fprintf('  Flange at X = %.4f m, Y = %.4f m, Z = %.4f m (base frame).\n\n', p(4), p(5), p(6));
         else
-            % 2026-11-30 (Ryan): no robot, so no touch. The student takes X and Y from Table A2
+            % No robot, so no touch. The student takes X and Y from Table A2
             % and types them into s.XY of lab5_settings.m, as a robot student copies Table 4.
             p = nan(1, 6);
             fprintf('\n');

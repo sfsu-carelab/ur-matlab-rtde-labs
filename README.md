@@ -19,42 +19,93 @@ share the same kinematic structure); the worked examples show UR3e numbers.
 | 5 Vision-Guided Pick and Place | `labs/lab5-vision-guided-pick` | Bring up an Intel RealSense camera in MATLAB, detect colored blocks by HSV, calibrate a pixel-to-robot mapping, and pick objects wherever they lie |
 | 6 Fine-Tuning a Vision-Language-Action Policy | `labs/lab6-vla-fine-tuning` | Run a pretrained VLA policy (Octo) in closed loop from MATLAB, record demonstrations by keyboard teleoperation, fine-tune the policy on them, and measure its success rate |
 
-The labs build on each other in order. Status: Labs 1 to 5 have been run on a UR3e. Lab 6 is
-new (December 2026): its code runs end to end on the simulated station that ships with it, and
-its hardware validation is in progress.
+The labs build on each other in order. All six have been run on a UR3e with a Robotiq 2F-85
+gripper.
 
 The code is written so that an unfilled template fails safely: Lab 3's self-tests check
 every joint of the student's derivation, and the motion scripts refuse to move the robot
 until all waypoints or station values are entered.
 
-## Repository layout
+## Repository map
+
+Every lab folder is self-contained: the student manual (`Lab N - <title>.docx`) and every
+file a student needs to run the lab. Files marked *edit* are the ones students fill in.
 
 ```
 labs/
   lab1-teach-pendant-and-safety/
+    Lab 1 - Teach Pendant Intro and Safety.docx     manual (no code in this lab)
+
   lab2-matlab-rtde-setup/
+    Lab 2 - MATLAB and RTDE Installation Setup.docx manual
+    URServerScript_Robotiq2F_PolyScopeX.script      server script for the pendant (PolyScope X,
+                                                    working Robotiq 2F open and close)
+
   lab3-forward-kinematics/
+    Lab 3 - Forward Kinematics.docx                 manual
+    UR_FK_Lab.m                                     edit: screw axes and home matrix M
+    fk_space.m                                      space-frame Product of Exponentials FK
+    ur_link_lengths.m                               link lengths L1 to L6 per UR model
+    hw2screw.m, screw2hw.m                          pendant angles <-> screw-model angles
+    run_self_tests.p                                checks the student's derivation joint by joint
+
   lab4-pick-and-place/
+    Lab 4 - Pick and Place.docx                     manual
+    UR_PickPlace_Lab.m                              edit: robot IP, model and six waypoints
+    check_waypoints.p                               pre-motion check of the entered waypoints
+    URServerScript_Robotiq2F_PolyScopeX.script      server script (same as Lab 2)
+
   lab5-vision-guided-pick/
+    Lab 5 - Vision-Guided Pick and Place.docx       manual
+    lab5_settings.m                                 edit: the only file students change
+    measure_color.m                                 click the block and table to read HSV colors
+    UR_CalibrateCamera.m                            guided pixel-to-base calibration
+    UR_GoTo.m                                       move to a stored pose
+    UR_VisionPick_Lab.m                             the vision-guided pick and place
+    capture_realsense.m, lab5_picture.m             one picture from the camera or from a file
+    detect_block.m                                  HSV block detection
+    fit_pixel_to_base.m, pixel_to_base.m            affine pixel-to-robot map: fit and apply
+    move_to_joints.m                                joint move confirmed by reading the robot
+    test_vision_offline.m                           self-test, no robot or camera needed
+    offline_pictures/                               saved pictures for working without a camera
+    URServerScript_Robotiq2F_PolyScopeX.script      server script (same as Lab 2)
+    URServerScript_URSim_NoGripper.script           server script for the URSim simulator
+    camera-setup/
+      RealSense Set Up With MATLAB.docx             camera setup guide
+      mount-cad/                                    printable camera mount parts (STEP)
+
   lab6-vla-fine-tuning/
-feedback-forms/
-  paper-forms/        printable per-lab feedback questionnaires + end-of-series survey
-  qualtrics/          the same instruments as Qualtrics import files (Advanced Format .txt);
-                      the accessible/ variants use no matrix questions (WCAG friendly);
-                      Lab 6 has no accessible variant yet
-.claude/              development notes for the lab in progress, not needed to teach the labs
+    Lab 6 - Fine-Tuning a VLA Policy.docx           manual
+    lab6_settings.m                                 edit: the only file students change
+    lab6_setup_python.m                             one-time Python install (run once per PC and user)
+    test_lab6_offline.m                             self-test, no robot or camera needed
+    lab6_view.m, lab6_octo_view.png                 live camera view against the Octo reference image
+    UR_GoToStart.m, UR_Where.m, UR_MeasureStation.m move to the start pose; read and record station values
+    UR_RunPolicy.m                                  run the policy in closed loop on the robot
+    UR_TeleopLive.m                                 record demonstrations, continuous keyboard driving
+    UR_TeleopDemos.m                                record demonstrations, one key press per step
+    UR_RecordDemos.m                                scripted demonstrations (simulated station only)
+    UR_FineTune.m                                   fine-tune the action head on the demonstrations
+    Lab6Rig.m                                       robot and camera (real or simulated) behind one interface
+    lab6_*.m (other)                                helpers: allowed box, step execution, settings check,
+                                                    task sentence, policy and Python loading, scripted teacher
+    lab6_policy.py, lab6_finetune.py, lab6_sim.py   Python run by MATLAB: the policy, the training
+                                                    program and the simulated station
+    URServerScript_Robotiq2F_PolyScopeX.script      Lab 6 server script (adds a trajectory reset and
+                                                    joint-speed commands for UR_TeleopLive)
 ```
 
-Every lab folder is self-contained: the student manual (`Lab N - <title>.docx`) and every
-file a student needs to run the lab.
+Notes:
 
-Two lab folders hold more:
-
-- `labs/lab5-vision-guided-pick/camera-setup/`: the RealSense + MATLAB setup guide and
-  printable camera mount CAD (mount parts only; robot and gripper models come from UR and
-  Robotiq). `offline_pictures/` lets students do the vision part without a camera.
-- `labs/lab6-vla-fine-tuning/`: besides the MATLAB files, three Python files that MATLAB runs
-  (the policy, the training program and a simulated station).
+- The Lab 6 server script differs from the one in Labs 2, 4 and 5. Load the copy from the
+  Lab 6 folder before Lab 6.
+- `run_self_tests.p` and `check_waypoints.p` are distributed as MATLAB P-code because their
+  sources contain the solutions. The sources and the Lab 3 answer key are not in this
+  repository.
+- The camera mount CAD covers the mount parts only; robot and gripper models come from UR
+  and Robotiq.
+- Lab 6 creates `demos*/`, `heads/` and `runs/` folders in its lab folder while students work
+  (recorded demonstrations, fine-tuned heads, run logs). They are ignored by git.
 
 ## Requirements
 
@@ -87,12 +138,12 @@ Two lab folders hold more:
 - **Lab 6:** Appendix A of the manual runs the whole lab on a simulated station. Set
   `s.useSim = true` in `lab6_settings.m`; every script then uses a simulated UR3e, gripper,
   table and camera. This needs MATLAB and the Python install only, no toolboxes. It is
-  written for Windows, Linux and macOS, and has been run on macOS so far.
+  written for Windows, Linux and macOS; the full walk-through has been run on macOS.
 
 ## License
 
-Code (MATLAB and Python files) is released under the MIT License (see `LICENSE`). Lab manuals,
-questionnaires, and other course materials are released under
+Code (MATLAB and Python files) is released under the MIT License (see `LICENSE`). Lab manuals
+and other course materials are released under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): reuse and adapt freely with
 attribution.
 
