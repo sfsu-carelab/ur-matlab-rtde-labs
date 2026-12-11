@@ -29,7 +29,7 @@ until all waypoints or station values are entered.
 ## Repository map
 
 Every lab folder is self-contained: the student manual (`Lab N - <title>.docx`) and every
-file a student needs to run the lab. Files marked *edit* are the ones students fill in.
+file a student needs to run the lab (Labs 3 and 4 also hold an `instructor/` folder, see the notes). Files marked *edit* are the ones students fill in.
 
 ```
 labs/
@@ -48,11 +48,13 @@ labs/
     ur_link_lengths.m                               link lengths L1 to L6 per UR model
     hw2screw.m, screw2hw.m                          pendant angles <-> screw-model angles
     run_self_tests.p                                checks the student's derivation joint by joint
+    instructor/                                     answer key, solutions, self-test source (not for students)
 
   lab4-pick-and-place/
     Lab 4 - Pick and Place.docx                     manual
     UR_PickPlace_Lab.m                              edit: robot IP, model and six waypoints
     check_waypoints.p                               pre-motion check of the entered waypoints
+    instructor/                                     waypoint-check source and its test (not for students)
     URServerScript_Robotiq2F_PolyScopeX.script      server script (same as Lab 2)
 
   lab5-vision-guided-pick/
@@ -99,9 +101,16 @@ Notes:
 
 - The Lab 6 server script differs from the one in Labs 2, 4 and 5. Load the copy from the
   Lab 6 folder before Lab 6.
-- `run_self_tests.p` and `check_waypoints.p` are distributed as MATLAB P-code because their
-  sources contain the solutions. The sources and the Lab 3 answer key are not in this
-  repository.
+- Labs 3 and 4 each have an `instructor/` folder that is not for students. Lab 3: the answer
+  key `UR_FK_Lab_KEY.m`, the worked solutions (`Lab 3 - Instructor Solutions.docx`), the
+  self-test source `run_self_tests.m` and `test_all_models.m`, which cross-checks the solution
+  against UR's own DH model for every arm. Lab 4: the waypoint-check source
+  `check_waypoints.m`, its offline test, and `make_lab4_figure1.m`, which draws Figure 1 of
+  the manual.
+- Students get `run_self_tests.p` and `check_waypoints.p` as MATLAB P-code because the sources
+  contain the solutions. After changing a source, run the `build_pfile.m` in the same
+  `instructor/` folder to rebuild the P-file. When handing a lab folder to students, leave
+  the `instructor/` folder out.
 - The camera mount CAD covers the mount parts only; robot and gripper models come from UR
   and Robotiq.
 - Lab 6 creates `demos*/`, `heads/` and `runs/` folders in its lab folder while students work

@@ -5,21 +5,12 @@
 slprj/
 gemini_api_key.txt
 
-# Not part of the published labs: development notes, study forms, old manual revisions,
-# instructor sources and answer keys
+# Not part of the published labs: development notes, study forms, old manual revisions
 .claude/
 feedback-forms/
 archive/
 *_Rev[0-9]*.docx
 *_Rev[0-9]*.pdf
-**/instructor/UR_FK_Lab_KEY.m
-**/instructor/test_all_models.m
-**/instructor/run_self_tests.m
-**/instructor/check_waypoints.m
-**/instructor/test_check_waypoints.m
-**/instructor/make_lab4_figure1.m
-**/instructor/build_pfile.m
-**/instructor/*Solutions*
 QArm*/
 calibration_results.txt
 __pycache__/
