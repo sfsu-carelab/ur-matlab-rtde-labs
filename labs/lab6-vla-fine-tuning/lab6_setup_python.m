@@ -67,8 +67,9 @@ function lab6_setup_python()
     fprintf(fid, '%s\n', 'ml-dtypes==0.2.0', 'numpy==1.26.4', 'scipy<1.13', 'tensorflow_probability==0.23.0', ...
         'setuptools<82', 'tensorflow-metadata==1.14.0');
     fclose(fid);
+
     run_or_stop([py ' -m pip install --upgrade pip wheel']);
-    run_or_stop([py ' -m pip install -r "' req '" -c "' con '"']);
+    run_or_stop([py ' -m pip install --default-timeout=1000 --retries 10 -r "' req '" -c "' con '"']);
 
     % ---- 3. Octo ------------------------------------------------------------------------
     fprintf('  [3/4] Installing Octo...\n');
@@ -92,9 +93,6 @@ end
 
 % -------------------------------------------------------------------------
 function run_or_stop(cmd)
-    if ispc && sum(cmd == '"') > 2
-        cmd = ['"' cmd '"'];                 % Windows: several quoted parts need one more pair around all
-    end
     status = system(cmd, '-echo');
     if status ~= 0
         error('lab6_setup_python:failed', 'This command failed:\n  %s', cmd);
