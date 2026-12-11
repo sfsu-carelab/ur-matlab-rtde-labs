@@ -151,10 +151,11 @@ Notes:
 
 ## License
 
-Code (MATLAB and Python files) is released under the MIT License (see `LICENSE`). Lab manuals
-and other course materials are released under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): reuse and adapt freely with
-attribution.
+Copyright (c) 2026 Ryan Cullen.
+
+Everything in this repository (code, lab manuals and other course materials) is released
+under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/)
+(CC BY 4.0, full text in `LICENSE`): reuse and adapt freely with attribution.
 
 ## Acknowledgments
 

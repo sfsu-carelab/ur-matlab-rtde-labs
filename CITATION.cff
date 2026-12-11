@@ -6,5 +6,6 @@ authors:
     given-names: Ryan
     affiliation: "San Francisco State University"
 type: software
+license: CC-BY-4.0
 year: 2026
 url: "https://github.com/sfsu-carelab/ur-matlab-rtde-labs"
