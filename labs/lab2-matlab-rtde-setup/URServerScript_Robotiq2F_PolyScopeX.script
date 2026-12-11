@@ -1,7 +1,7 @@
 
 # This script is responsible to handle the RTDE data sent via MATLAB Client.
 #
-# PolyScope X variant (2026-11-04). The MathWorks URServerScript_Robotiq2F.script uses the
+# PolyScope X variant. The MathWorks URServerScript_Robotiq2F.script uses the
 # PolyScope 5 Robotiq URCap names rq_close() / rq_open(), which do not exist in the
 # PolyScope X Robotiq plugin (URCapX 3.28.0): the pendant fails to compile with
 # "rq_close is not defined". The PolyScope X plugin's script preamble
@@ -24,7 +24,7 @@ global executingCurrentTask = True
 global totalWaypoints = 0
 global readCurrentWaypointIndex = 0
 
-# Gripper settings (2026-11-04). The PolyScope X plugin closes at the last force and speed
+# Gripper settings. The PolyScope X plugin closes at the last force and speed
 # that were set, so set them here before every close/open. Both in percent: 0 percent force
 # is the gentlest (about 20 N on a 2F-85, enough for a printed block without crushing it).
 global gripperForcePercent = 0

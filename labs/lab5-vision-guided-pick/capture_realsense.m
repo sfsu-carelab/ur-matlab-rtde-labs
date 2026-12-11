@@ -12,9 +12,8 @@ function img = capture_realsense()
 %   The resolution is pinned to 1280x720 when the camera offers it, so the
 %   pixel-to-base calibration from Part 4 stays valid between sessions.
 %
-%   2026-11-04: changed from the RealSense SDK MATLAB wrapper to the USB
-%   Webcams package because the lab PCs have no admin rights for the SDK
-%   installer.
+%   The camera is read through the USB Webcams package, not the RealSense SDK
+%   MATLAB wrapper, because the SDK installer needs administrator rights.
 
     if isempty(which('webcam'))
         error('capture_realsense:noPackage', ...
@@ -39,8 +38,8 @@ function img = capture_realsense()
     end
 
     % Let auto-exposure settle so colors are stable for thresholding.
-    % 2026-11-04 hardware: the D435i RGB auto-exposure needs about 25-30 frames (1.5 s) to
-    % settle; at frame 15 the image was still only half as bright as at frame 30.
+    % The D435i RGB auto-exposure needs about 25-30 frames (1.5 s) to settle; at frame 15
+    % the image is still only about half as bright as at frame 30.
     for n = 1:30
         img = snapshot(cam);
     end

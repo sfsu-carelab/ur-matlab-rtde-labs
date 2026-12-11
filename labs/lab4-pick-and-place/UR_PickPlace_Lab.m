@@ -48,7 +48,7 @@ function UR_PickPlace_Lab()
     robotIP = "192.168.1.10";        % TODO: your robot's IP address
 
     % CobotName must match the arm: the default is universalUR5e, and readCartesianPose /
-    % sendCartesianPoseAndWait use that model's kinematics (seen on hardware 2026-10-28).
+    % sendCartesianPoseAndWait use that model's kinematics.
     cobotName = 'universalUR3e';     % TODO: your robot model (universalUR5e, ...)
     ur = urRTDEClient(robotIP, 'CobotName', cobotName);
 
@@ -57,8 +57,8 @@ function UR_PickPlace_Lab()
     % readCartesianPose returns a 1x6 pose vector, NOT a 4x4 matrix:
     %     [thetaz, thetay, thetax, X, Y, Z]  in [rad rad rad m m m]
     % so the position is elements 4:6. It is the position of the TOOL FLANGE
-    % computed from MATLAB's robot model at the live joint angles (seen on
-    % hardware 2026-10-28), not the TCP position shown on the pendant: the
+    % computed from MATLAB's robot model at the live joint angles,
+    % not the TCP position shown on the pendant: the
     % two differ by the gripper's TCP offset.
     currentJoints = readJointConfiguration(ur);
     currentPose   = readCartesianPose(ur);
@@ -205,7 +205,7 @@ function moveTo(ur, q_deg, endTime)
 %   Waypoints are entered in degrees; the RTDE API expects radians.
     q = deg2rad(q_deg);
     sendJointConfigurationAndWait(ur, q, EndTime = endTime);
-    % 2026-11-04 hardware: the pendant speed slider scales the move but not the library's
+    % The pendant speed slider scales the move but not the library's
     % wait (EndTime + 5 s), so at a low slider the call returns false while the robot is
     % still travelling, and a late "done" from one move can be read as the next move's
     % result. So we always confirm arrival ourselves before going on.
@@ -228,9 +228,9 @@ function ok = waitForArrival(ur, readFcn, target, idx, tol)
 %   finished; then pause briefly so the server is ready for the next command. Gives up
 %   after 60 s (a 3 s EndTime move at a 10 percent slider takes 30 s).
 %
-%   2026-11-04 hardware (Lab 5): the server script cannot read a new command until its
-%   current movej has returned. At a 25 percent slider the next command was sent while
-%   the server was still inside the previous move and was silently dropped.
+%   The server script cannot read a new command until its current movej has returned.
+%   A command sent while the server is still inside the previous move is silently
+%   dropped, which happens at a low speed slider without this wait.
 %   readMotionStatus reads the server's done flag.
     maxWait = 60;
     t0 = tic; prev = readFcn();
@@ -286,7 +286,7 @@ end
 % -------------------------------------------------------------------------
 function waitForGripper(ur)
 %WAITFORGRIPPER  Wait for the server script to finish the gripper action.
-%   2026-11-04 hardware (Lab 5): actuateGripper returns at once, but the server script
+%   actuateGripper returns at once, but the server script
 %   blocks inside the gripper call for about a second and drops any motion command sent
 %   meanwhile. With URServerScript_Robotiq2F_PolyScopeX.script the gripper action is
 %   reported through the same done flag as the moves, so wait for it to start, then to

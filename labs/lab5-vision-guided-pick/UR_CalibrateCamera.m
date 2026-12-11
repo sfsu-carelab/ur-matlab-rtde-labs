@@ -22,7 +22,7 @@ function UR_CalibrateCamera()
 %   lab5_settings.m and the server program playing. A plain Enter never moves
 %   the robot, and you can always move to both poses from the pendant instead.
 %
-%   Tips (from the 2026-11-04 hardware run):
+%   Tips:
 %     - Spread the spots over the whole area you will pick from. Points
 %       that sit in one half of the picture give a map that is 10 mm off in
 %       the other half.
@@ -202,8 +202,7 @@ function UR_CalibrateCamera()
     fid = fopen(outFile, 'w');
     fprintf(fid, 'UR_CalibrateCamera %s\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm')));
     for k = 1:nPlacements
-        % sprintf, not join(string(...)): string(nan) is a missing string that fprintf rejects
-        % (crashed the no-robot run on 2026-11-30).
+        % sprintf, not join(string(...)): string(nan) is a missing string that fprintf rejects.
         fprintf(fid, 'placement %d: u=%.1f v=%.1f  X=%.4f Y=%.4f  touch pose [%s]  residual %.2f mm\n', ...
             k, UV(k, 1), UV(k, 2), XY(k, 1), XY(k, 2), strtrim(sprintf('%.4f ', touchPose(k, :))), res_mm(k));
     end

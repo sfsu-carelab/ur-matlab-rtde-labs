@@ -147,8 +147,8 @@ function UR_TeleopLive(nDemos)
                  is_held(fig, 'leftarrow') - is_held(fig, 'rightarrow'), ...
                  is_held(fig, 'w') - is_held(fig, 's')];
             % One robot read per pass; the position comes from the same robot model that
-            % readCartesianPose uses. (Hardware 2026-12-07: a second read made each pass so
-            % slow that the server's quarter-second hold ran out and the motion stuttered.)
+            % readCartesianPose uses. A second read would make each pass so slow that
+            % the server's quarter-second hold runs out and the motion stutters.
             q = readJointConfiguration(ur);
             p = tform2trvec(getTransform(robot, q, ee));
             vel = [0 0 0];

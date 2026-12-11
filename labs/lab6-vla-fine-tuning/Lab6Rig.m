@@ -138,7 +138,7 @@ classdef Lab6Rig < handle
                 tMove = min(rig.singleMoveTime, max(0.5, norm(T(1, 4:6) - cur(4:6)) / 0.04));
                 sendJointConfigurationAndWait(rig.ur, Q, EndTime = tMove);
             else
-                % Hardware, 2026-11-19: followJointWaypoints takes the waypoints as COLUMNS
+                % followJointWaypoints takes the waypoints as COLUMNS
                 % (6 x N). With a blend radius the first and the last waypoint always stop, so
                 % the current joints go in as waypoint 1 and every target blends but the last.
                 Qsend = [q0; Q];
@@ -152,7 +152,7 @@ classdef Lab6Rig < handle
             end
             ok = rig.waitForArrival(@() readCartesianPose(rig.ur), T(end, :), 4:6, 0.002);
             if ~ok
-                % error() takes only scalar format arguments (hardware 12-07: a vector here hid this message)
+                % error() takes only scalar format arguments, so pass the coordinates one by one
                 error('Lab6Rig:moveFailed', ['Move to (%.3f, %.3f, %.3f) m did not complete within 60 s. Check that the ' ...
                     'server program is playing (Green) and that no protective stop is active.'], T(end, 4), T(end, 5), T(end, 6));
             end
@@ -220,7 +220,7 @@ classdef Lab6Rig < handle
 
         function ok = waitForArrival(rig, readFcn, target, idx, tol)
             % The speed slider stretches a move but not the wait inside the send command, so
-            % the arrival is confirmed by reading the robot (hardware, 2026-11-04).
+            % the arrival is confirmed by reading the robot.
             t0 = tic; prev = readFcn();
             ok = false;
             while toc(t0) < 60

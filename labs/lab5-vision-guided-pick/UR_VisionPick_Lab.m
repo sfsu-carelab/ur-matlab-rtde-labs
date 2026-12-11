@@ -51,7 +51,7 @@ function UR_VisionPick_Lab()
     %  CONNECTION
     %  ====================================================================
     % CobotName must match the arm: the default is universalUR5e, and readCartesianPose /
-    % sendCartesianPoseAndWait use that model's kinematics (seen on hardware 2026-10-28).
+    % sendCartesianPoseAndWait use that model's kinematics.
     if s.useRobot
         ur = urRTDEClient(s.robotIP, 'CobotName', s.cobotName);
         fprintf('\n  Connected to %s.\n', s.robotIP);
@@ -125,9 +125,8 @@ function UR_VisionPick_Lab()
         return
     end
 
-    % 2026-11-25 review: nothing opened the gripper before the descent, so a gripper left
-    % closed by an earlier aborted run would be driven onto the block. Open it first, as
-    % UR_PickPlace_Lab does at Ready.
+    % Open the gripper before the descent: a gripper left closed by an aborted run would
+    % otherwise be driven onto the block.
     fprintf('  Opening gripper...\n');                grip(ur, 'release', gripSettle);
     t0 = tic;
     fprintf('  [1/7] Approach above the block...\n'); moveToC(ur, pre_pose,  moveEndTime);
@@ -145,7 +144,7 @@ function moveToJ(ur, q_deg, endTime)
 %MOVETOJ  Joint-space move (degrees in), blocking; see Lab 4.
     q = deg2rad(q_deg);
     sendJointConfigurationAndWait(ur, q, EndTime = endTime);
-    % 2026-11-04 hardware: the pendant speed slider scales the move but not the library's
+    % The pendant speed slider scales the move but not the library's
     % wait (EndTime + 5 s), so at a low slider the call returns false while the robot is
     % still travelling, and a late "done" from one move can be read as the next move's
     % result. So we always confirm arrival ourselves before going on.
@@ -162,14 +161,14 @@ end
 function moveToC(ur, pose, endTime)
 %MOVETOC  Move the TCP to a Cartesian pose with ONE smooth joint move.
 %   pose = [thetaz thetay thetax x y z] (rad, m), the convention of readCartesianPose.
-    % 2026-11-04 hardware: the toolbox's Cartesian moves (sendCartesianPoseAndWait and
+    % The toolbox's Cartesian moves (sendCartesianPoseAndWait and
     % followCartesianWaypoints) cut the path into 5 cm pieces and run each piece as its own
     % joint move, so the arm visibly stops and starts along the way, and giving a blend
     % radius makes the library ignore the move time. Solving the pose to joint angles with
     % the same robot model the toolbox uses and sending one joint move gives one smooth,
     % time-parameterized motion. The path between the two points is joint-interpolated
     % rather than a straight line; over the 10 cm descent and lift the TCP bows sideways by
-    % about 4 mm at mid-stroke and lands exactly on the target (checked offline 2026-11-04).
+    % about 4 mm at mid-stroke and lands exactly on the target.
     q0 = readJointConfiguration(ur);
     q  = poseToJoints(ur, pose, q0);
     sendJointConfigurationAndWait(ur, q, EndTime = endTime);
@@ -219,11 +218,10 @@ function ok = waitForArrival(ur, readFcn, target, idx, tol)
 %   after 60 s (a 5 s EndTime move at a 10 percent slider takes 50 s; below 10 percent
 %   the wait can run out while the robot is still moving).
 %
-%   2026-11-04 hardware: the server script runs a Cartesian move as a chain of movej
-%   segments and cannot read a new command until the last segment has returned. Being
-%   at the target is not enough: at a 25 percent slider the next command was sent while
-%   the server was still inside the last segment and was silently dropped (the pick
-%   descent, step 2/7, never started). readMotionStatus reads the server's done flag.
+%   The server script runs a Cartesian move as a chain of movej segments and cannot
+%   read a new command until the last segment has returned. Being at the target is not
+%   enough: a command sent while the server is still inside the last segment is
+%   silently dropped, which happens at a low speed slider. readMotionStatus reads the server's done flag.
     maxWait = 60;
     t0 = tic; prev = readFcn();
     while toc(t0) < maxWait
@@ -260,9 +258,8 @@ end
 % -------------------------------------------------------------------------
 function waitForGripper(ur)
 %WAITFORGRIPPER  Wait for the server script to finish the gripper action.
-%   2026-11-04 hardware: actuateGripper returns at once, but the server script blocks
-%   inside the gripper call for about a second and drops any motion command sent
-%   meanwhile (the lift after the first pick never started). With
+%   actuateGripper returns at once, but the server script blocks inside the gripper
+%   call for about a second and drops any motion command sent meanwhile. With
 %   URServerScript_Robotiq2F_PolyScopeX.script the gripper action is reported through
 %   the same done flag as the moves, so wait for it to start, then to finish. With a
 %   server script that does not report it, this is a plain 1.3 s wait.

@@ -20,7 +20,7 @@ function ok = move_to_joints(ur, q_deg, endTime)
     sendJointConfigurationAndWait(ur, q, EndTime = endTime);
 
     % The speed slider stretches the move but not the wait inside the call above, so the
-    % call can return while the robot is still travelling (hardware, 2026-11-04). Confirm
+    % call can return while the robot is still travelling. Confirm
     % the arrival by reading the joints, as UR_VisionPick_Lab does.
     tol = deg2rad(0.5);
     t0 = tic; prev = readJointConfiguration(ur);
