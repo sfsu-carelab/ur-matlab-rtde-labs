@@ -5,7 +5,10 @@
 slprj/
 gemini_api_key.txt
 
-# Kept on the lab PC and in Box, never on GitHub (old manual revisions, answer key, QArm material)
+# Not part of the published labs: development notes, study forms, old manual revisions,
+# instructor sources and answer keys
+.claude/
+feedback-forms/
 archive/
 *_Rev[0-9]*.docx
 *_Rev[0-9]*.pdf
